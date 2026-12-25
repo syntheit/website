@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { STRIPES } from "@/components/stripes";
-import { FooterText } from "@/components/ui/footer";
+import { FooterText } from "./footer";
 import { Shell } from "@/components/ui/shell";
 import { button } from "@/components/ui/text-styles";
 import { notFound } from "@/content/site";

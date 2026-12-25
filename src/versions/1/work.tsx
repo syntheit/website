@@ -1,11 +1,11 @@
 import { Turn } from "@/components/stripes";
-import { Footer } from "@/components/ui/footer";
+import { Footer } from "./footer";
 import { Page } from "@/components/ui/page";
 import { SmartLink } from "@/components/ui/smart-link";
 import { h1, h2, link, prose, titleTop } from "@/components/ui/text-styles";
 import { work, type Project } from "@/content/work";
 import { cn } from "@/lib/utils";
-import { JobWall } from "./job-wall";
+import { Jobs } from "./jobs";
 import { Navbar } from "./navbar";
 
 const BEFORE_PORT_BEND = "calc(100% - var(--port) + var(--bend))";
@@ -32,7 +32,11 @@ function Links({ project }: { project: Project }) {
   return (
     <div className="mt-4 flex flex-wrap gap-x-7 lg:mt-6">
       {project.links.map((item) => (
-        <SmartLink key={item.href} link={item} className={link} />
+        <SmartLink
+          key={item.href}
+          link={item}
+          className={cn(link, "md:py-2.5")}
+        />
       ))}
     </div>
   );
@@ -148,18 +152,10 @@ export default function WorkPage() {
             ))}
           </div>
 
-          <section className="relative pt-20 lg:pt-28">
-            <h2
-              className={cn(
-                h2,
-                "px-gutter mb-8 max-md:text-[min(32px,8.7vw)] lg:mb-10",
-              )}
-            >
-              {work.jobsTitle}
-            </h2>
-            <JobWall />
-            <p className="px-gutter pt-10 pb-14 lg:pb-2">
-              <SmartLink link={work.more} className={link} />
+          <section className="px-gutter relative pt-20 lg:pt-28 lg:pr-[calc(var(--clear)+3rem)]">
+            <Jobs />
+            <p className="pt-8 pb-14 lg:pb-2">
+              <SmartLink link={work.more} className={cn(link, "md:py-2.5")} />
             </p>
           </section>
           <Footer from="left" straightFromLg />

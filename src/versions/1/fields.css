@@ -9,19 +9,28 @@
   --nest: calc(var(--bend) - var(--band) - var(--seam));
 }
 
+/* When a phone enlarges the text, titles stay: they already fill the width, and
+   at twice the size they'd be cut off. */
+h1,
+h2:not([data-grows]),
+[data-title] {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
 [data-field] :focus-visible:not([tabindex="-1"]) {
   outline: 2px solid currentColor !important;
   outline-offset: 4px;
 }
 
 /* Focused by the page itself, so that reading starts there. */
-.sheet > div,
+.popup > div,
 [data-focus-start] {
   outline-width: 0 !important;
 }
 
-/* Contact, the phone menu and the random photo. */
-.sheet {
+/* Contact, the phone menu and the photo viewer. Fills the screen. */
+.popup {
   position: fixed;
   inset: 0;
   width: 100%;
@@ -33,34 +42,23 @@
   border: 0;
   overflow: hidden auto;
   overscroll-behavior: contain;
-  background: transparent;
+  background: color-mix(in srgb, var(--background) 90%, transparent);
   color: var(--foreground);
-  transition:
-    display 0.4s allow-discrete,
-    overlay 0.4s allow-discrete;
 }
-.sheet::backdrop {
+.popup::backdrop {
   background: transparent;
 }
-.sheet > div {
-  translate: 100% 0;
-  transition: translate 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
-}
-.sheet[open] > div {
-  translate: 0 0;
-}
-@starting-style {
-  .sheet[open] > div {
-    translate: 100% 0;
-  }
-}
-:root:has(.sheet[open]) {
+:root:has(.popup[open]) {
   overflow: hidden;
 }
-@media (prefers-reduced-motion: reduce) {
-  .sheet,
-  .sheet > div {
-    transition: none;
+@media (prefers-reduced-motion: no-preference) {
+  .popup[open] {
+    animation: popup 0.12s ease-out;
+  }
+  @keyframes popup {
+    from {
+      opacity: 0;
+    }
   }
 }
 

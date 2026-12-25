@@ -1,27 +1,48 @@
 import Image from "next/image";
 import { Straight, Turn } from "@/components/stripes";
-import { Footer } from "@/components/ui/footer";
+import { Footer } from "./footer";
 import { Page } from "@/components/ui/page";
 import { h1, h2, prose, titleTop } from "@/components/ui/text-styles";
 import { about, type Quote } from "@/content/about";
 import type { TextSection } from "@/content/types";
+import { getPhotos, type Photo } from "@/lib/photos";
 import { cn } from "@/lib/utils";
 import { FIELDS } from "./fields";
 import { Navbar } from "./navbar";
+import { PexelsImage } from "./pexels-image";
+import { PHOTOS } from "./photo-ids";
+
+const SIZES = {
+  small: {
+    title: "mb-3 font-serif text-[23px] leading-[1.2] font-bold",
+    text: "space-y-3 text-[16px] leading-[1.6] text-pretty max-w-[480px]",
+  },
+  normal: { title: cn(h2, "mb-5"), text: cn(prose, "max-w-[620px]") },
+  large: {
+    title: cn(h1, "mb-6 text-[min(44px,10.8vw)] md:text-[44px] lg:text-[64px]"),
+    text: "space-y-5 text-[19px] leading-[1.6] text-pretty max-w-[640px] lg:text-[22px] lg:leading-[1.55]",
+  },
+};
 
 function Section({
   section,
+  size = "normal",
   className,
 }: {
-  section: TextSection;
+  section?: TextSection;
+  size?: keyof typeof SIZES;
   className?: string;
 }) {
+  if (!section) return null;
+  const { title, text } = SIZES[size];
   return (
-    <section className={cn("px-gutter relative lg:pr-0", className)}>
-      <h2 className={cn(h2, "mb-5")}>{section.title}</h2>
-      <div className={cn(prose, "max-w-[620px]")}>
-        {section.paragraphs.map((text) => (
-          <p key={text}>{text}</p>
+    <section className={className}>
+      <h2 data-grows={size === "small" || undefined} className={title}>
+        {section.title}
+      </h2>
+      <div className={text}>
+        {section.paragraphs.map((paragraph) => (
+          <p key={paragraph}>{paragraph}</p>
         ))}
       </div>
     </section>
@@ -47,13 +68,45 @@ function QuoteFigure({ quote }: { quote: Quote }) {
   );
 }
 
+/** One of the photos from the photos page, whole. */
+function Picture({
+  photo,
+  sizes,
+  className,
+  captionClassName,
+}: {
+  photo?: Photo;
+  sizes: string;
+  className?: string;
+  captionClassName?: string;
+}) {
+  if (!photo) return null;
+  return (
+    <figure className={className}>
+      <PexelsImage
+        src={photo.image_url}
+        alt={photo.description}
+        width={photo.width}
+        height={photo.height}
+        sizes={sizes}
+        className="bg-track block h-auto w-full"
+      />
+      <figcaption className={cn("mt-2.5 text-[15px]", captionClassName)}>
+        {photo.location}
+      </figcaption>
+    </figure>
+  );
+}
+
 /**
  * The line goes round the portrait and off to the left, then comes back in
  * over the quotes. On phones it comes back at the footer, because
  * there's no room to read beside it, and only looks in at the quotes' title.
  */
-export default function AboutPage() {
-  const [arrival, ...rest] = about.sections;
+export default async function AboutPage() {
+  const [arrival, daily, cooking, around, watching, ...rest] = about.sections;
+  const photos = await getPhotos();
+  const find = (id: number) => photos.find((photo) => photo.id === id);
   return (
     <Page>
       <div className="relative grid grid-cols-[minmax(0,1fr)_auto] md:pr-[calc(var(--clear)+var(--seam))]">
@@ -86,20 +139,63 @@ export default function AboutPage() {
         {arrival && (
           <Section
             section={arrival}
-            className="col-span-full row-start-5 pt-12 md:max-lg:mr-[calc((var(--clear)+var(--seam))*-1)] lg:col-span-1 lg:row-start-3 lg:pt-0 lg:pr-12 lg:pb-[calc(var(--band)+4.5rem)]"
+            className="px-gutter relative col-span-full row-start-5 pt-12 md:max-lg:mr-[calc((var(--clear)+var(--seam))*-1)] lg:col-span-1 lg:row-start-3 lg:pt-0 lg:pr-12 lg:pb-[calc(var(--band)+4.5rem)]"
           />
         )}
       </div>
 
-      <div className="grid gap-y-14 pt-14 pb-16 lg:grid-cols-[minmax(0,1fr)_min(34vw,460px)] lg:gap-x-16 lg:pt-20 lg:pr-[calc(var(--clear)+6px)] lg:pb-24">
-        {rest.map((section) => (
-          <Section
-            key={section.title}
-            section={section}
-            className="lg:last:pl-0"
+      <div className="lg:pr-[calc(var(--clear)+var(--seam))]">
+        <div className="grid gap-y-14 pt-14 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:gap-x-14 md:pt-20">
+          <Picture
+            photo={find(PHOTOS.bus)}
+            sizes="(min-width: 768px) 40vw, 100vw"
+            className="md:-ml-(--bleed)"
+            captionClassName="pl-gutter md:pl-[calc(var(--gutter)+var(--bleed))]"
           />
-        ))}
+          <div className="max-md:px-gutter max-lg:md:pr-gutter space-y-12 md:space-y-14">
+            <Section section={daily} />
+            <Section
+              section={cooking}
+              size="small"
+              className="text-muted-foreground [&_h2]:text-foreground"
+            />
+          </div>
+        </div>
+
+        <div className="px-gutter grid items-end gap-x-14 gap-y-12 pt-16 md:grid-cols-[minmax(0,8fr)_minmax(0,4fr)] lg:pt-28 lg:pr-0">
+          <Section section={around} size="large" />
+          <Picture
+            photo={find(PHOTOS.autumn)}
+            sizes="(min-width: 768px) 28vw, 62vw"
+            className="max-md:ml-auto max-md:w-[70%]"
+          />
+        </div>
+
+        <Picture
+          photo={find(PHOTOS.redRock)}
+          sizes="100vw"
+          className="pt-16 md:pt-20 lg:-ml-(--bleed) lg:pt-28"
+          captionClassName="pl-gutter lg:pl-[calc(var(--gutter)+var(--bleed))]"
+        />
+
+        {/* What's on the screen and the speakers, on one field. Sections added
+            to the text later join the right-hand column. */}
+        <div
+          className={cn(
+            FIELDS.amber,
+            "px-gutter mt-14 grid gap-x-16 gap-y-12 rounded-br-(--bend) pt-12 pb-20 md:mt-20 md:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:-ml-(--bleed) lg:pt-16 lg:pr-14 lg:pl-[calc(var(--gutter)+var(--bleed))]",
+          )}
+        >
+          <Section section={watching} className="[&_p]:text-foreground" />
+          <div className="space-y-12 md:pt-1.5">
+            {rest.map((section) => (
+              <Section key={section.title} section={section} size="small" />
+            ))}
+          </div>
+        </div>
       </div>
+
+      <div className="h-16 lg:h-24" />
 
       <section className="relative">
         <Turn corner="tr" className="inset-y-0 hidden lg:block" />

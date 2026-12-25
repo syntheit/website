@@ -106,7 +106,7 @@ function Title({ link, className }: { link: Link; className: string }) {
       target="_blank"
       rel="noopener noreferrer"
       className={cn(
-        "font-serif text-balance underline decoration-current/40 decoration-1 underline-offset-4 hover:decoration-current",
+        "font-serif text-balance [overflow-wrap:anywhere] underline decoration-current/40 decoration-1 underline-offset-4 hover:decoration-current",
         className,
       )}
     >
@@ -129,6 +129,7 @@ function Slab({
     <button
       type="button"
       aria-pressed={chosen}
+      data-title={count > 300 || undefined}
       onClick={onClick}
       style={{ "--count": count } as CSSProperties}
       className={cn(
@@ -240,7 +241,7 @@ export function ResourcesIndex() {
         <div
           data-field
           role="search"
-          className="sticky top-0 z-20 mr-[calc(var(--bleed)*-1)] flex h-14 lg:h-16"
+          className="sticky top-0 z-20 mr-[calc(var(--bleed)*-1)] flex min-h-14 lg:min-h-16"
         >
           <div className="bg-card relative min-w-0 grow">
             <input
@@ -279,7 +280,7 @@ export function ResourcesIndex() {
             }}
             className={cn(
               FIELDS.orange,
-              "hover:bg-stripe-amber lg:pr-gutter shrink-0 cursor-pointer px-5 text-[16px] font-medium outline-offset-[-5px]! transition-colors lg:px-8",
+              "hover:bg-stripe-amber lg:pr-gutter max-w-[45%] shrink-0 cursor-pointer px-5 text-[16px] font-medium outline-offset-[-5px]! transition-colors lg:px-8",
             )}
           >
             {pick ? resources.random.again : resources.random.idle}

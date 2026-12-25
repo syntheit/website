@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Turn } from "@/components/stripes";
-import { Footer } from "@/components/ui/footer";
+import { Footer } from "./footer";
 import { Page } from "@/components/ui/page";
 import { SmartLink } from "@/components/ui/smart-link";
 import { button, prose } from "@/components/ui/text-styles";
@@ -19,7 +19,7 @@ const BEFORE_PORT_BEND = "calc(100% - var(--port) + var(--bend))";
 export default function HomePage() {
   return (
     <Page>
-      <div className="relative grid [--indent:calc(var(--rail)+var(--band)+20px)] md:[--indent:calc(var(--rail)+var(--band)+48px)] lg:[--indent:calc(var(--rail)+var(--band)+80px)]">
+      <div className="relative grid grid-cols-[minmax(0,1fr)] [--indent:calc(var(--rail)+var(--band)+20px)] md:[--indent:calc(var(--rail)+var(--band)+48px)] lg:[--indent:calc(var(--rail)+var(--band)+80px)]">
         <Turn
           corner="br"
           className="inset-y-0 row-start-1 row-end-2 lg:row-end-3"

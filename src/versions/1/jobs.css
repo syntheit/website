@@ -1,0 +1,44 @@
+.job-row {
+  display: grid;
+  gap: 12px 40px;
+  padding-block: 14px;
+}
+.job-track,
+.job-years {
+  position: relative;
+  height: 28px;
+}
+.job-years {
+  height: 1.4em;
+  font-size: 15px;
+  color: var(--muted-foreground);
+}
+.job-years > span,
+.job-year,
+.job-bar {
+  position: absolute;
+  inset-block: 0;
+}
+/* Half a year is too narrow for its number on phones. */
+@media (width < 64rem) {
+  .job-years > span:first-child {
+    display: none;
+  }
+}
+/* Each year is a cell, with the line between stripes between them. */
+.job-year {
+  border-left: 2px solid var(--background);
+  background: color-mix(in srgb, var(--track) 75%, var(--background));
+}
+.job-year:first-child {
+  border: 0;
+}
+@media (min-width: 64rem) {
+  .job-row {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    align-items: center;
+  }
+  .job-track {
+    height: 40px;
+  }
+}

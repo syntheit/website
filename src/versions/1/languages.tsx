@@ -1,6 +1,6 @@
 import { Strands, StrandsExit } from "@/components/languages/strands";
 import { Turn } from "@/components/stripes";
-import { Footer } from "@/components/ui/footer";
+import { Footer } from "./footer";
 import { Page } from "@/components/ui/page";
 import { SmartLink } from "@/components/ui/smart-link";
 import { h1, h2, prose, titleTop } from "@/components/ui/text-styles";
@@ -49,7 +49,7 @@ function LanguageRow({
       <Strands running={ALL.slice(0, index)} starts={id} />
       <div className="items-baseline gap-x-8 lg:grid lg:grid-cols-[230px_1fr]">
         <div>
-          <h3 className="font-serif text-[26px] leading-[1.2] font-bold md:text-[32px]">
+          <h3 className="font-serif text-[26px] leading-[1.2] font-bold [overflow-wrap:anywhere] md:text-[32px]">
             {name}
           </h3>
           {nativeName !== name && (
@@ -96,7 +96,7 @@ function MistakeRow({ mistake }: { mistake: Mistake }) {
           <dt className="sr-only">{labels.said}</dt>
           <dd
             lang={mistake.speaking}
-            className="font-serif text-[22px] leading-[1.2] font-bold md:text-[28px]"
+            className="font-serif text-[22px] leading-[1.2] font-bold [overflow-wrap:anywhere] md:text-[28px]"
           >
             {mistake.said}
           </dd>

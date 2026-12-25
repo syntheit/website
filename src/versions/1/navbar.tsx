@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils";
 import { Contact } from "./contact";
 import { FIELDS } from "./fields";
 import { labels } from "./labels";
-import { Sheet, SheetClose } from "./sheet";
+import { Popup, PopupClose } from "./popup";
 
 const NAME =
   "-my-1.5 py-1.5 font-serif text-[22px] font-extrabold tracking-tight";
@@ -82,18 +82,18 @@ export function Navbar({ className }: { className?: string }) {
         </div>
       </nav>
 
-      <Sheet
+      <Popup
         open={open === "menu"}
         onClose={() => setOpen((now) => (now === "menu" ? null : now))}
         label={labels.menu}
-        className="sm:w-[min(100%,560px)]"
+        className="ml-auto flex min-h-full flex-col sm:mb-auto sm:min-h-0 sm:w-[420px] sm:overflow-hidden sm:rounded-bl-(--bend)"
       >
-        <div className={cn(FIELDS.brown, "grow px-5 pt-7 pb-6 sm:px-10")}>
+        <div className={cn(FIELDS.brown, "px-gutter grow pt-7 pb-6 sm:pb-10")}>
           <div className="flex items-center justify-between">
             <Link href="/" onClick={close} className={NAME}>
               {site.name}
             </Link>
-            <SheetClose label={menu.close} onClose={close} />
+            <PopupClose label={menu.close} onClose={close} />
           </div>
           <nav className="mt-[min(5svh,40px)]">
             <ul className="landscape:max-md:grid landscape:max-md:grid-cols-2">
@@ -101,6 +101,7 @@ export function Navbar({ className }: { className?: string }) {
                 <li key={item.href}>
                   <Link
                     href={item.href}
+                    data-title
                     onClick={close}
                     aria-current={isActive(item.href) ? "page" : undefined}
                     className={cn(
@@ -118,16 +119,17 @@ export function Navbar({ className }: { className?: string }) {
         </div>
         <button
           type="button"
+          data-title
           onClick={() => setOpen("contact")}
           className={cn(
             FIELDS.burnt,
             PAGE_NAME,
-            "cursor-pointer px-5 py-[max(14px,3svh)] text-left outline-offset-[-6px]! hover:underline sm:hidden",
+            "px-gutter cursor-pointer py-[max(14px,3svh)] text-left outline-offset-[-6px]! hover:underline sm:hidden",
           )}
         >
           {contact.button}
         </button>
-      </Sheet>
+      </Popup>
 
       <Contact
         open={open === "contact"}

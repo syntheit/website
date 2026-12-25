@@ -2,19 +2,14 @@
 
 import { X } from "lucide-react";
 import { useEffect, useRef, type ReactNode } from "react";
-import { Bend } from "@/components/stripes";
 import { cn } from "@/lib/utils";
 import "./fields.css";
 
 /**
- * A field that slides in from the right with the line wrapped around it. On
- * phones it takes the whole screen; from 640px it covers the corner by Contact
- * and the page stays visible beside it.
- *
- * It's a native modal dialog, so the browser handles the focus trap, Escape,
- * the inert page behind and giving focus back.
+ * A native modal dialog, so the browser handles the focus trap, Escape, the
+ * inert page behind and giving focus back. `className` places the panel in it.
  */
-export function Sheet({
+export function Popup({
   open,
   onClose,
   labelledBy,
@@ -26,7 +21,6 @@ export function Sheet({
   onClose: () => void;
   labelledBy?: string;
   label?: string;
-  /** Size of the panel from 640px up. */
   className?: string;
   children: ReactNode;
 }) {
@@ -53,7 +47,7 @@ export function Sheet({
   return (
     <dialog
       ref={ref}
-      className="sheet"
+      className="popup open:flex"
       aria-labelledby={labelledBy}
       aria-label={label}
       onClose={onClose}
@@ -64,29 +58,16 @@ export function Sheet({
       <div
         ref={panel}
         tabIndex={-1}
-        className={cn(
-          "bg-background relative ml-auto flex min-h-full flex-col pb-[calc(var(--band)+var(--seam)+16px)] pl-[calc(16px+var(--band)+var(--seam))] sm:min-h-0 sm:rounded-bl-(--bend) sm:pb-[calc(var(--band)+var(--seam))] sm:pl-[calc(var(--band)+var(--seam))]",
-          className,
-        )}
+        data-field
+        className={cn("w-full", className)}
       >
-        <Bend
-          corner="bl"
-          inner="amber"
-          className="absolute top-0 right-0 bottom-4 left-4 sm:bottom-0 sm:left-0"
-        />
-        <div
-          data-field
-          className="relative flex grow flex-col overflow-hidden rounded-bl-(--nest)"
-        >
-          {children}
-        </div>
+        {children}
       </div>
     </dialog>
   );
 }
 
-/** Sits where the button that opened the sheet was. */
-export function SheetClose({
+export function PopupClose({
   label,
   onClose,
 }: {
@@ -98,7 +79,7 @@ export function SheetClose({
       type="button"
       aria-label={label}
       onClick={onClose}
-      className="-m-1 flex size-11 shrink-0 cursor-pointer items-center justify-center"
+      className="-m-2.5 flex size-11 shrink-0 cursor-pointer items-center justify-center"
     >
       <X aria-hidden className="size-6" />
     </button>
