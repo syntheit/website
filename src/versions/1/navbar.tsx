@@ -1,0 +1,138 @@
+"use client";
+
+import { Menu } from "lucide-react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useState } from "react";
+import { contact, menu, nav, site } from "@/content/site";
+import { cn } from "@/lib/utils";
+import { Contact } from "./contact";
+import { FIELDS } from "./fields";
+import { labels } from "./labels";
+import { Sheet, SheetClose } from "./sheet";
+
+const NAME =
+  "-my-1.5 py-1.5 font-serif text-[22px] font-extrabold tracking-tight";
+/** Seven of these fill a phone screen, however tall it is. */
+const PAGE_NAME =
+  "font-serif text-[clamp(28px,5.6svh,min(48px,12vw))] leading-[1.1] font-black tracking-tight";
+
+export function Navbar({ className }: { className?: string }) {
+  const [open, setOpen] = useState<"menu" | "contact" | null>(null);
+  const pathname = usePathname();
+  const close = () => setOpen(null);
+  const isActive = (href: string) =>
+    pathname === href || pathname.startsWith(`${href}/`);
+
+  return (
+    <>
+      <nav
+        className={cn(
+          "max-w-shell px-gutter relative z-30 mx-auto flex w-full items-center justify-between py-7",
+          className,
+        )}
+      >
+        {/* On the home page the title already says it. */}
+        <Link
+          href="/"
+          className={cn(
+            NAME,
+            "transition-opacity hover:opacity-80",
+            pathname === "/" && "invisible",
+          )}
+        >
+          {site.name}
+        </Link>
+
+        <ul className="absolute left-1/2 hidden -translate-x-1/2 items-center gap-7 lg:flex">
+          {nav.map((item) => (
+            <li key={item.href}>
+              <Link
+                href={item.href}
+                aria-current={isActive(item.href) ? "page" : undefined}
+                className={cn(
+                  "hover:text-rust text-sm font-medium transition-colors",
+                  isActive(item.href) ? "text-rust" : "text-muted-foreground",
+                )}
+              >
+                {item.label}
+              </Link>
+            </li>
+          ))}
+        </ul>
+
+        <div className="flex items-center gap-3">
+          <button
+            type="button"
+            aria-haspopup="dialog"
+            onClick={() => setOpen("contact")}
+            className="bg-foreground text-card hover:bg-rust relative hidden cursor-pointer rounded-full px-[22px] py-2 text-[13px] font-semibold transition-colors after:absolute after:-inset-1 sm:block"
+          >
+            {contact.button}
+          </button>
+          <button
+            type="button"
+            aria-label={menu.open}
+            aria-haspopup="dialog"
+            onClick={() => setOpen("menu")}
+            className="hover:text-rust -m-1 flex size-11 cursor-pointer items-center justify-center transition-colors lg:hidden"
+          >
+            <Menu aria-hidden className="size-6" />
+          </button>
+        </div>
+      </nav>
+
+      <Sheet
+        open={open === "menu"}
+        onClose={() => setOpen((now) => (now === "menu" ? null : now))}
+        label={labels.menu}
+        className="sm:w-[min(100%,560px)]"
+      >
+        <div className={cn(FIELDS.brown, "grow px-5 pt-7 pb-6 sm:px-10")}>
+          <div className="flex items-center justify-between">
+            <Link href="/" onClick={close} className={NAME}>
+              {site.name}
+            </Link>
+            <SheetClose label={menu.close} onClose={close} />
+          </div>
+          <nav className="mt-[min(5svh,40px)]">
+            <ul className="landscape:max-md:grid landscape:max-md:grid-cols-2">
+              {nav.map((item) => (
+                <li key={item.href}>
+                  <Link
+                    href={item.href}
+                    onClick={close}
+                    aria-current={isActive(item.href) ? "page" : undefined}
+                    className={cn(
+                      PAGE_NAME,
+                      "decoration-stripe-orange block py-[max(6px,1.1svh)] decoration-[3px] underline-offset-[7px] hover:underline",
+                      isActive(item.href) && "underline",
+                    )}
+                  >
+                    {item.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        </div>
+        <button
+          type="button"
+          onClick={() => setOpen("contact")}
+          className={cn(
+            FIELDS.burnt,
+            PAGE_NAME,
+            "cursor-pointer px-5 py-[max(14px,3svh)] text-left outline-offset-[-6px]! hover:underline sm:hidden",
+          )}
+        >
+          {contact.button}
+        </button>
+      </Sheet>
+
+      <Contact
+        open={open === "contact"}
+        onClose={() => setOpen((now) => (now === "contact" ? null : now))}
+      />
+    </>
+  );
+}

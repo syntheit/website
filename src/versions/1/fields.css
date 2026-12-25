@@ -1,0 +1,82 @@
+:root {
+  /* From the edge of the shell to the edge of the screen, on wide screens. */
+  --bleed: max(0px, 50vw - var(--shell) / 2);
+  /* The burnt stripe is too light for small cream text (3.4:1). This is 4.7:1. */
+  --field-burnt: #b2460f;
+  /* The space between two stripes, and between a field and the line. */
+  --seam: calc(var(--pitch) - var(--stroke));
+  /* Shares its centre with a bend when a field sits inside one. */
+  --nest: calc(var(--bend) - var(--band) - var(--seam));
+}
+
+[data-field] :focus-visible:not([tabindex="-1"]) {
+  outline: 2px solid currentColor !important;
+  outline-offset: 4px;
+}
+
+/* Focused by the page itself, so that reading starts there. */
+.sheet > div,
+[data-focus-start] {
+  outline-width: 0 !important;
+}
+
+/* Contact, the phone menu and the random photo. */
+.sheet {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  background: transparent;
+  color: var(--foreground);
+  transition:
+    display 0.4s allow-discrete,
+    overlay 0.4s allow-discrete;
+}
+.sheet::backdrop {
+  background: transparent;
+}
+.sheet > div {
+  translate: 100% 0;
+  transition: translate 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+}
+.sheet[open] > div {
+  translate: 0 0;
+}
+@starting-style {
+  .sheet[open] > div {
+    translate: 100% 0;
+  }
+}
+:root:has(.sheet[open]) {
+  overflow: hidden;
+}
+@media (prefers-reduced-motion: reduce) {
+  .sheet,
+  .sheet > div {
+    transition: none;
+  }
+}
+
+/* Resources: the categories stacked up, see Wall. */
+.slab {
+  min-height: max(44px, var(--count) * 0.5px);
+}
+@media (min-width: 64rem) {
+  .wall {
+    flex-direction: column;
+    overflow: hidden auto;
+    margin-left: calc(var(--bleed) * -1);
+  }
+  .slab {
+    flex: var(--count) 0 0;
+    padding-left: calc(var(--bleed) + var(--gutter));
+    min-height: 32px;
+  }
+}
