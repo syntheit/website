@@ -43,7 +43,7 @@ function Links({ project }: { project: Project }) {
 
 function Features({ project }: { project: Project }) {
   return (
-    <ul className="max-w-[620px] space-y-3 text-[17px] leading-[1.5] font-medium text-pretty lg:max-w-[460px] lg:space-y-4 lg:text-[19px]">
+    <ul className="max-w-[620px] space-y-3 text-[1.0625rem] leading-[1.5] font-medium text-pretty lg:max-w-[460px] lg:space-y-4 lg:text-[1.1875rem]">
       {project.features.map((text) => (
         <li key={text}>{text}</li>
       ))}
@@ -158,12 +158,12 @@ function JobText({
 }: Pick<Job, "role" | "place" | "when" | "line">) {
   return (
     <>
-      <h3 className="font-serif text-[23px] leading-[1.2] font-bold lg:text-[20px] xl:text-[23px]">
+      <h3 className="font-serif text-[1.4375rem] leading-[1.2] font-bold lg:text-[1.25rem] xl:text-[1.4375rem]">
         {place}
       </h3>
-      <p className="mt-1.5 text-[16px] font-medium">{role}</p>
-      <p className="text-muted-foreground mt-0.5 text-[15px]">{when}</p>
-      <p className="text-muted-foreground mt-2.5 text-[16px] leading-[1.6] text-pretty">
+      <p className="mt-1.5 text-[1rem] font-medium">{role}</p>
+      <p className="text-muted-foreground mt-0.5 text-[0.9375rem]">{when}</p>
+      <p className="text-muted-foreground mt-2.5 text-[1rem] leading-[1.6] text-pretty">
         {line}
       </p>
     </>

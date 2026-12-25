@@ -3,6 +3,12 @@
 @import "../components/stripes/stripes.css";
 @source not "../versions/dev";
 
+/* The map with a list beside it needs room both ways. Phones get their own
+   layout, also on their side. */
+@custom-variant roomy (@media (min-width: 48rem) and (min-height: 30rem));
+/* A phone on its side. */
+@custom-variant short (@media (max-width: 63.99rem) and (max-height: 29.99rem));
+
 @theme inline {
   --font-sans:
     var(--font-onest-cyrillic), var(--font-dm-sans), ui-sans-serif, system-ui,
@@ -88,26 +94,34 @@
   --radius: 1rem;
 
   --shell: 1400px;
-  --gutter: 32px;
+  --pad: 32px;
+  /* Wider on a phone on its side, where the notch is. */
+  --gutter: max(
+    var(--pad),
+    env(safe-area-inset-left, 0px) + 12px,
+    env(safe-area-inset-right, 0px) + 12px
+  );
   /* Right edge of the stripes, 22px left of Contact (or the menu button on
-     phones). Use as a left or width inside Shell or a full-width parent. */
-  --port-inset: 90px;
+     phones). Use as a left or width inside Shell or a full-width parent.
+     --nav-end is what's to the right of it, in rem because buttons grow with
+     the browser's font size: 58px on phones. */
+  --nav-end: calc(2.25rem + 22px);
+  --port-inset: calc(var(--gutter) + var(--nav-end));
   --port: calc(50% + min(50%, var(--shell) / 2) - var(--port-inset));
 }
 @media (min-width: 40rem) {
   :root {
-    --port-inset: 197px;
+    --nav-end: calc(6.1875rem + 66px);
   }
 }
 @media (min-width: 48rem) {
   :root {
-    --gutter: 56px;
-    --port-inset: 221px;
+    --pad: 56px;
   }
 }
 @media (min-width: 64rem) {
   :root {
-    --port-inset: 173px;
+    --nav-end: calc(3.1875rem + 66px);
   }
 }
 
@@ -123,6 +137,55 @@ body {
   }
   body {
     @apply bg-background text-foreground;
+    overflow-wrap: break-word;
+  }
+  /* A dialog gets focus itself when it opens. !important because Page's focus
+     ring is too. */
+  dialog:focus-visible {
+    outline: none !important;
+  }
+  /* Unlike break-word above, this lets a flex or grid column get narrower than
+     its longest word. */
+  h1,
+  h2,
+  h3,
+  p,
+  blockquote,
+  dd,
+  a {
+    overflow-wrap: anywhere;
+  }
+  a,
+  button,
+  input,
+  select,
+  summary {
+    touch-action: manipulation;
+  }
+}
+
+/* Not in a layer, so it wins over text-* classes: iOS zooms the page in when an
+   input with smaller text gets focus. */
+@media (pointer: coarse) {
+  input,
+  select,
+  textarea {
+    font-size: max(1rem, 16px);
+  }
+}
+
+/* The page behind a dialog stays put. */
+html:has(dialog:modal) {
+  overflow: hidden;
+}
+dialog {
+  overscroll-behavior: contain;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-in,
+  .animate-out {
+    animation: none;
   }
 }
 

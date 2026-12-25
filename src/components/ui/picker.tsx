@@ -113,7 +113,7 @@ export function Picker(props: PickerProps) {
           type="button"
           aria-expanded={open}
           className={cn(
-            "flex items-center gap-1.5 pl-3 pr-2 py-[6px] bg-white/60 border-[1.5px] border-foreground/10 rounded-full text-[12px] text-foreground font-medium font-sans cursor-pointer hover:border-primary transition-colors outline-none focus-visible:border-primary max-w-[260px]",
+            "border-foreground/10 text-foreground hover:border-primary focus-visible:border-primary flex max-w-[260px] cursor-pointer items-center gap-1.5 rounded-full border-[1.5px] bg-white/60 py-[6px] pr-2 pl-3 font-sans text-[0.75rem] font-medium transition-colors outline-none",
             props.className,
           )}
         >
@@ -125,16 +125,16 @@ export function Picker(props: PickerProps) {
         align={props.align ?? "start"}
         sideOffset={6}
         style={{ width: props.contentWidth ?? 240 }}
-        className="p-0 bg-card border-[1.5px] border-input rounded-xl shadow-[0_8px_24px_rgba(59,35,20,0.12)]"
+        className="bg-card border-input rounded-xl border-[1.5px] p-0 shadow-[0_8px_24px_rgba(59,35,20,0.12)]"
       >
         {props.searchable && (
-          <div className="p-2 border-b border-border">
+          <div className="border-border border-b p-2">
             <Input
               ref={inputRef}
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search…"
-              className="h-8 bg-white/70 border-border text-[12px] placeholder:text-muted-foreground focus-visible:border-primary focus-visible:ring-0"
+              className="border-border placeholder:text-muted-foreground focus-visible:border-primary h-8 bg-white/70 text-[0.75rem] focus-visible:ring-0"
             />
           </div>
         )}
@@ -150,10 +150,14 @@ export function Picker(props: PickerProps) {
             />
           )}
           {isMulti(props) && props.value.length > 0 && (
-            <PickerItem label="Clear all" selected={false} onClick={selectClear} />
+            <PickerItem
+              label="Clear all"
+              selected={false}
+              onClick={selectClear}
+            />
           )}
           {filtered.length === 0 ? (
-            <div className="px-3 py-4 text-center text-[12px] text-muted-foreground italic">
+            <div className="text-muted-foreground px-3 py-4 text-center text-[0.75rem] italic">
               No matches.
             </div>
           ) : (
@@ -184,7 +188,7 @@ function renderSingleTrigger(props: SingleProps): React.ReactNode {
 function renderMultiTrigger(props: MultiProps): React.ReactNode {
   if (props.value.length === 0) {
     return (
-      <span className="truncate text-muted-foreground">
+      <span className="text-muted-foreground truncate">
         {props.emptyLabel ?? props.placeholder}
       </span>
     );
@@ -196,7 +200,7 @@ function renderMultiTrigger(props: MultiProps): React.ReactNode {
   return (
     <span className="truncate">
       {props.placeholder}{" "}
-      <span className="text-[10px] font-mono text-muted-foreground">
+      <span className="text-muted-foreground font-mono text-[0.625rem]">
         ({props.value.length})
       </span>
     </span>
@@ -219,16 +223,20 @@ function PickerItem({
       type="button"
       onClick={onClick}
       className={cn(
-        "w-full flex items-center gap-2 px-3 py-[7px] text-left text-[12px] cursor-pointer transition-colors",
+        "flex w-full cursor-pointer items-center gap-2 px-3 py-[7px] text-left text-[0.75rem] transition-colors",
         selected
           ? "bg-primary/10 text-rust font-semibold"
           : "text-foreground hover:bg-foreground/4 hover:text-rust",
       )}
     >
-      <Check className={cn("h-3 w-3", selected ? "opacity-100" : "opacity-0")} />
+      <Check
+        className={cn("h-3 w-3", selected ? "opacity-100" : "opacity-0")}
+      />
       <span className="flex-1 truncate">{label}</span>
       {count != null && (
-        <span className="text-[10px] font-mono text-muted-foreground shrink-0">{count}</span>
+        <span className="text-muted-foreground shrink-0 font-mono text-[0.625rem]">
+          {count}
+        </span>
       )}
     </button>
   );

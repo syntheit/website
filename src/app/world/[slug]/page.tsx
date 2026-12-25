@@ -1,5 +1,7 @@
 import { LocationDetail } from "@/components/world/LocationDetail";
 import { getPublicPlaces } from "@/lib/world-places.server";
+import { filterPlaces } from "@/lib/place-filter";
+import { scopeOf } from "@/lib/world-labels";
 import { resourcesForLocation } from "@/lib/resources";
 import { allKnownCountrySlugs, deriveLocation } from "@/lib/derive-location";
 import { locations } from "@/data/world-data";
@@ -21,7 +23,9 @@ export function generateStaticParams() {
   return [...seen].map((slug) => ({ slug }));
 }
 
-export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+export async function generateMetadata({
+  params,
+}: PageProps): Promise<Metadata> {
   const { slug } = await params;
   const location = deriveLocation(slug);
   if (!location) return {};
@@ -33,7 +37,8 @@ async function WorldSlugPage({ params }: PageProps) {
   const location = deriveLocation(slug);
   if (!location) notFound();
   const resources = resourcesForLocation(location);
-  const places = await getPublicPlaces();
+  // Only the ones it shows, so a phone doesn't download the whole world.
+  const places = filterPlaces(await getPublicPlaces(), scopeOf(location));
   return (
     <LocationDetail location={location} resources={resources} places={places} />
   );

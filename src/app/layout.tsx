@@ -29,6 +29,9 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
+  // Lets the stripes run off the screen beside the notch. --gutter keeps text
+  // out of there.
+  viewportFit: "cover",
   themeColor: "#E8D5B7",
 };
 

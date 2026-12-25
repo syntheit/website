@@ -11,8 +11,8 @@ import { Shell } from "@/components/ui/shell";
  */
 export function Page({ children }: { children: ReactNode }) {
   return (
-    <main className="bg-background [&_:focus-visible]:outline-foreground min-h-screen overflow-x-clip [--clear:calc(var(--port-inset)+var(--band))] [--rail:16px] md:[--rail:var(--gutter)] [&_:focus-visible]:outline-2 [&_:focus-visible]:outline-offset-4 [&_:focus-visible]:outline-solid!">
-      <Shell className="flex min-h-screen flex-col">{children}</Shell>
+    <main className="bg-background [&_:focus-visible]:outline-foreground min-h-svh overflow-x-clip [--clear:calc(var(--port-inset)+var(--band))] [--rail:16px] md:[--rail:var(--gutter)] [&_:focus-visible]:outline-2 [&_:focus-visible]:outline-offset-4 [&_:focus-visible]:outline-solid!">
+      <Shell className="flex min-h-svh flex-col">{children}</Shell>
     </main>
   );
 }

@@ -34,10 +34,10 @@ function Section({
 function QuoteFigure({ quote }: { quote: Quote }) {
   return (
     <figure className="pb-11">
-      <blockquote className="font-serif text-[23px] leading-[1.35] font-medium text-pretty lg:text-[25px]">
+      <blockquote className="font-serif text-[1.4375rem] leading-[1.35] font-medium text-pretty lg:text-[1.5625rem]">
         &ldquo;{quote.text}&rdquo;
       </blockquote>
-      <figcaption className="text-muted-foreground mt-3 text-[15px]">
+      <figcaption className="text-muted-foreground mt-3 text-[0.9375rem]">
         {quote.attributed && "Attributed to "}
         {quote.author}
         {quote.source && (
@@ -73,7 +73,7 @@ function AboutPage() {
           {about.title}
         </h1>
         {/* The corner in the bend shares its centre, one stripe gap further in. */}
-        <div className="ml-gutter relative row-start-3 mr-[calc(var(--clear)+var(--gap))] mb-[calc(var(--band)+var(--gap))] aspect-[4/5] overflow-hidden rounded-br-[calc(var(--bend)-var(--band)-var(--gap))] md:aspect-square lg:aspect-[8/5] xl:col-start-2 xl:row-start-2 xl:row-end-4 xl:mx-0 xl:mt-4 xl:aspect-auto">
+        <div className="ml-gutter short:aspect-[8/5] relative row-start-3 mr-[calc(var(--clear)+var(--gap))] mb-[calc(var(--band)+var(--gap))] aspect-[4/5] overflow-hidden rounded-br-[calc(var(--bend)-var(--band)-var(--gap))] md:aspect-square lg:aspect-[8/5] xl:col-start-2 xl:row-start-2 xl:row-end-4 xl:mx-0 xl:mt-4 xl:aspect-auto">
           <Image
             src={about.photo.src}
             alt={about.photo.alt}

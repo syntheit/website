@@ -3,7 +3,7 @@
 import { memo, useEffect, useRef } from "react";
 import { MapPin, Heart, Check } from "lucide-react";
 import type { Place } from "@/types/world";
-import { categoryLabel, countryLabel } from "@/lib/world-places";
+import { categoryLabel, countryLabel } from "@/lib/world-labels";
 
 interface Props {
   places: Place[];
@@ -23,94 +23,100 @@ function PlaceListInner({ places, selectedId, onSelect, onHover }: Props) {
     if (!selectedId) return;
     const root = scrollRootRef.current;
     if (!root) return;
-    const el = root.querySelector<HTMLElement>(`[data-place-id="${CSS.escape(selectedId)}"]`);
-    el?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    const el = root.querySelector<HTMLElement>(
+      `[data-place-id="${CSS.escape(selectedId)}"]`,
+    );
+    if (!el) return;
+    // Not scrollIntoView: that would scroll the page around the list as well.
+    const row = el.getBoundingClientRect();
+    const box = root.getBoundingClientRect();
+    if (row.top >= box.top && row.bottom <= box.bottom) return;
+    const top = row.top < box.top ? row.top - box.top : row.bottom - box.bottom;
+    root.scrollBy({ top, behavior: "smooth" });
   }, [selectedId, places]);
 
   return (
-    <div className="flex flex-col h-full">
-      <div className="px-4 py-3 border-b border-[rgba(59,35,20,0.08)] flex items-baseline justify-between">
-        <div>
-          <div className="text-[11px] uppercase tracking-[1.5px] text-[#D4581A] font-semibold">
-            Places
-          </div>
-          <div className="font-mono text-[13px] text-[#3B2314]">
-            {places.length.toLocaleString()} in view
-          </div>
+    <div className="flex h-full flex-col">
+      <div className="roomy:py-3 border-b border-[rgba(59,35,20,0.08)] px-4 py-2">
+        <div className="text-rust roomy:block hidden text-[0.8125rem] font-medium">
+          Places
+        </div>
+        <div className="text-foreground roomy:font-mono roomy:text-[0.8125rem] text-[0.875rem]">
+          {places.length.toLocaleString("en")} in view
         </div>
       </div>
 
       <div
         ref={scrollRootRef}
-        className="flex-1 overflow-y-auto overscroll-contain"
+        className="roomy:overscroll-contain flex-1 overflow-y-auto"
       >
         {places.length === 0 ? (
-          <div className="px-6 py-12 text-center text-[13px] text-[#7A5C42] italic">
+          <div className="text-muted-foreground roomy:text-[0.8125rem] px-6 py-12 text-center text-[1rem] italic">
             No places in view. Zoom out or pan the map.
           </div>
         ) : (
-          <ul>
+          <ul className="roomy:pb-0 pb-20">
             {places.map((p) => (
-              <li key={p.id}>
+              // There can be over a thousand, so the browser skips the ones
+              // off screen.
+              <li
+                key={p.id}
+                className="[contain-intrinsic-size:auto_80px] [content-visibility:auto]"
+              >
                 <button
                   data-place-id={p.id}
                   onClick={() => onSelect(p.id)}
-                  onMouseEnter={() => onHover(p.id)}
-                  onMouseLeave={() => onHover(null)}
-                  className={`w-full text-left px-4 py-3 border-b border-[rgba(59,35,20,0.06)] cursor-pointer transition-colors ${
+                  onPointerEnter={(e) =>
+                    e.pointerType === "mouse" && onHover(p.id)
+                  }
+                  onPointerLeave={(e) =>
+                    e.pointerType === "mouse" && onHover(null)
+                  }
+                  className={`w-full cursor-pointer border-b border-[rgba(59,35,20,0.06)] px-4 py-3 text-left -outline-offset-2 transition-colors ${
                     p.id === selectedId
                       ? "bg-[rgba(212,88,26,0.1)]"
                       : "hover:bg-[rgba(59,35,20,0.04)]"
                   }`}
                 >
-                  <div className="flex items-start gap-2">
-                    <div className="flex-1 min-w-0">
-                      <div className="font-serif text-[14px] font-bold text-[#3B2314] leading-tight truncate">
-                        {p.name}
-                      </div>
-                      {p.address && (
-                        <div className="text-[11px] text-[#7A5C42] mt-[2px] truncate flex items-center gap-1">
-                          <MapPin className="h-2.5 w-2.5 shrink-0" />
-                          {p.address}
-                        </div>
-                      )}
-                      {p.note && (
-                        <div className="text-[11px] text-[#3B2314] italic mt-[4px] line-clamp-2 leading-snug">
-                          {p.note}
-                        </div>
-                      )}
-                      <div className="flex items-center gap-[6px] mt-[6px] flex-wrap">
-                        {p.category && (
-                          <span className="text-[10px] uppercase tracking-[1px] text-[#D4581A] font-semibold">
-                            {categoryLabel(p.category)}
-                          </span>
-                        )}
-                        <span className="text-[10px] text-[#7A5C42]">·</span>
-                        <span className="text-[10px] text-[#7A5C42]">
-                          {countryLabel(p.country)}
-                        </span>
-                        {p.status === "visited" && (
-                          <Check
-                            className="h-3 w-3 text-[#5C8B5C]"
-                            aria-label="visited"
-                          />
-                        )}
-                        {p.status === "favorite" && (
-                          <Heart
-                            className="h-3 w-3 fill-[#D4581A] text-[#D4581A]"
-                            aria-label="favorite"
-                          />
-                        )}
-                        {p.status === "want-to-go" && (
-                          <span
-                            className="text-[10px] italic text-[#7A5C42]"
-                            aria-label="want to go"
-                          >
-                            want to go
-                          </span>
-                        )}
-                      </div>
+                  <div className="text-foreground roomy:truncate roomy:text-[0.875rem] font-serif text-[1.0625rem] leading-tight font-bold">
+                    {p.name}
+                  </div>
+                  {p.address && (
+                    <div className="text-muted-foreground roomy:text-[0.75rem] mt-[2px] flex items-center gap-1 text-[0.875rem]">
+                      <MapPin className="h-2.5 w-2.5 shrink-0" />
+                      <span className="truncate">{p.address}</span>
                     </div>
+                  )}
+                  {p.note && (
+                    <div className="text-foreground roomy:text-[0.75rem] mt-[4px] line-clamp-2 text-[0.875rem] leading-snug italic">
+                      {p.note}
+                    </div>
+                  )}
+                  <div className="text-muted-foreground roomy:text-[0.75rem] mt-[4px] flex flex-wrap items-center gap-[6px] text-[0.875rem]">
+                    {p.category && (
+                      <>
+                        <span className="text-rust font-medium">
+                          {categoryLabel(p.category)}
+                        </span>
+                        <span aria-hidden>·</span>
+                      </>
+                    )}
+                    <span>{countryLabel(p.country)}</span>
+                    {p.status === "visited" && (
+                      <Check
+                        className="h-3 w-3 text-[#3d6b3d]"
+                        aria-label="visited"
+                      />
+                    )}
+                    {p.status === "favorite" && (
+                      <Heart
+                        className="fill-primary text-rust h-3 w-3"
+                        aria-label="favorite"
+                      />
+                    )}
+                    {p.status === "want-to-go" && (
+                      <span className="italic">want to go</span>
+                    )}
                   </div>
                 </button>
               </li>

@@ -6,7 +6,6 @@
   "display": "standalone",
   "background_color": "#E8D5B7",
   "theme_color": "#E8D5B7",
-  "orientation": "portrait-primary",
   "scope": "/",
   "lang": "en",
   "categories": ["personalization"],
@@ -38,4 +37,4 @@
       "label": "Daniel Miller's personal website"
     }
   ]
-} 
+}

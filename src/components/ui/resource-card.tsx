@@ -43,16 +43,16 @@ export function ResourceCard({
 
   return (
     <div
-      className={`bg-card border-border hover:border-primary rounded-2xl border-[1.5px] transition-colors ${className}`}
+      className={`bg-card border-border hover:border-primary rounded-2xl border-[1.5px] wrap-anywhere transition-colors ${className}`}
     >
       <div className="flex h-full flex-col p-7">
         {/* Title */}
-        <h3 className="mb-[6px] font-serif text-[17px] font-bold">
+        <h3 className="mb-[6px] font-serif text-[1.0625rem] font-bold">
           {resource.title}
         </h3>
 
         {/* Description */}
-        <p className="text-muted-foreground text-[13px] leading-[1.6]">
+        <p className="text-muted-foreground text-[0.8125rem] leading-[1.6]">
           {resource.description}
         </p>
 
@@ -61,7 +61,7 @@ export function ResourceCard({
         (resource.topics?.length ?? 0) > 0 ? (
           <div className="mt-3 flex flex-wrap items-center gap-[6px]">
             {resource.category && (
-              <span className="text-rust bg-primary/8 inline-block rounded px-2 py-[3px] text-[11px] font-semibold tracking-[1.5px] uppercase">
+              <span className="text-rust bg-primary/8 inline-block rounded px-2 py-[3px] text-[0.6875rem] font-semibold tracking-[1.5px] uppercase">
                 {resource.category}
               </span>
             )}
@@ -73,14 +73,14 @@ export function ResourceCard({
                     e.stopPropagation();
                     onTopicClick(t);
                   }}
-                  className="text-muted-foreground bg-foreground/6 hover:bg-primary/15 hover:text-rust cursor-pointer rounded-full px-[7px] py-[2px] font-mono text-[10px] transition-colors"
+                  className="text-muted-foreground bg-foreground/6 hover:bg-primary/15 hover:text-rust cursor-pointer rounded-full px-[7px] py-[2px] font-mono text-[0.625rem] transition-colors"
                 >
                   {t}
                 </button>
               ) : (
                 <span
                   key={t}
-                  className="text-muted-foreground bg-foreground/6 rounded-full px-[7px] py-[2px] font-mono text-[10px]"
+                  className="text-muted-foreground bg-foreground/6 rounded-full px-[7px] py-[2px] font-mono text-[0.625rem]"
                 >
                   {t}
                 </span>
@@ -98,7 +98,7 @@ export function ResourceCard({
             href={resource.url}
             target="_blank"
             rel="noopener noreferrer"
-            className="text-muted-foreground hover:text-rust truncate text-[12px] transition-colors"
+            className="text-muted-foreground hover:text-rust truncate text-[0.75rem] transition-colors"
           >
             {getDisplayUrl(resource.url)}
           </a>

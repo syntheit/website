@@ -5,6 +5,8 @@ import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { contact, menu, nav, site } from "@/content/site";
+import { leaveOverlay } from "@/hooks/use-back-to-close";
+import { useDialog } from "@/hooks/use-dialog";
 import {
   BookOpen,
   Briefcase,
@@ -41,6 +43,11 @@ export function Navbar({ className = "" }: NavbarProps) {
   };
 
   const closeMobileMenu = () => setIsMobileMenuOpen(false);
+  const menuDialog = useDialog(isMobileMenuOpen, closeMobileMenu);
+  const followLink = () => {
+    leaveOverlay();
+    closeMobileMenu();
+  };
 
   return (
     <>
@@ -50,7 +57,7 @@ export function Navbar({ className = "" }: NavbarProps) {
         {/* Logo — hidden on homepage where the hero heading serves this role */}
         <Link
           href="/"
-          className={`text-foreground font-serif text-[22px] font-extrabold tracking-tight transition-opacity hover:opacity-80 ${
+          className={`text-foreground -my-1.5 py-1.5 font-serif text-[1.375rem] font-extrabold tracking-tight transition-opacity hover:opacity-80 ${
             pathname === "/" ? "invisible" : ""
           }`}
         >
@@ -58,12 +65,12 @@ export function Navbar({ className = "" }: NavbarProps) {
         </Link>
 
         {/* Center nav links - desktop (absolute to be truly centered) */}
-        <ul className="absolute left-1/2 hidden -translate-x-1/2 list-none items-center gap-7 lg:flex">
+        <ul className="absolute left-1/2 hidden -translate-x-1/2 list-none items-center gap-7 whitespace-nowrap lg:flex">
           {nav.map((item) => (
             <li key={item.href}>
               <Link
                 href={item.href}
-                className={`text-sm font-medium transition-colors ${
+                className={`relative text-sm font-medium transition-colors after:absolute after:-inset-x-3 after:-inset-y-3.5 ${
                   isActive(item.href)
                     ? "text-rust"
                     : "text-muted-foreground hover:text-rust"
@@ -80,7 +87,7 @@ export function Navbar({ className = "" }: NavbarProps) {
           {/* Contact button - desktop */}
           <button
             onClick={() => setIsContactModalOpen(true)}
-            className="bg-foreground text-card hover:bg-rust hidden cursor-pointer rounded-full px-[22px] py-2 text-[13px] font-semibold transition-colors sm:block"
+            className="bg-foreground text-card hover:bg-rust relative hidden cursor-pointer rounded-full px-[22px] py-2 text-[0.8125rem] font-semibold transition-colors after:absolute after:-inset-1 sm:block"
           >
             {contact.button}
           </button>
@@ -88,29 +95,30 @@ export function Navbar({ className = "" }: NavbarProps) {
           {/* Mobile menu button */}
           <button
             className="text-foreground hover:text-rust -m-1 flex size-11 cursor-pointer items-center justify-center transition-colors lg:hidden"
-            aria-label={isMobileMenuOpen ? menu.close : menu.open}
+            aria-label={menu.open}
             aria-expanded={isMobileMenuOpen}
-            onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+            onClick={() => setIsMobileMenuOpen(true)}
           >
-            {isMobileMenuOpen ? (
-              <X className="h-5 w-5" />
-            ) : (
-              <Menu className="h-5 w-5" />
-            )}
+            <Menu className="h-5 w-5" />
           </button>
         </div>
       </nav>
 
       {/* Mobile menu overlay */}
-      {isMobileMenuOpen && (
-        <div className="bg-background/95 animate-in fade-in fixed inset-0 z-40 backdrop-blur-sm duration-200 lg:hidden">
-          <div className="flex h-full flex-col">
+      <dialog
+        {...menuDialog}
+        aria-label="Menu"
+        className="bg-background/95 text-foreground animate-in fade-in h-dvh max-h-none w-full max-w-none backdrop-blur-sm duration-200"
+      >
+        {isMobileMenuOpen && (
+          <div className="flex min-h-full flex-col">
             {/* Mobile header */}
             <div className="border-foreground/10 flex items-center justify-between border-b p-4">
               <Link
                 href="/"
-                className="text-foreground font-serif text-2xl font-extrabold"
-                onClick={closeMobileMenu}
+                replace
+                className="text-foreground py-1.5 font-serif text-2xl font-extrabold"
+                onClick={followLink}
               >
                 {site.name}
               </Link>
@@ -131,12 +139,13 @@ export function Navbar({ className = "" }: NavbarProps) {
                   <Link
                     key={item.href}
                     href={item.href}
+                    replace
                     className={`flex items-center gap-3 rounded-xl px-4 py-3 text-lg font-medium transition-colors ${
                       isActive(item.href)
                         ? "text-rust bg-primary/10"
                         : "text-foreground hover:text-rust hover:bg-foreground/5"
                     }`}
-                    onClick={closeMobileMenu}
+                    onClick={followLink}
                   >
                     {Icon && <Icon className="h-5 w-5" />}
                     {item.label}
@@ -146,7 +155,7 @@ export function Navbar({ className = "" }: NavbarProps) {
             </div>
 
             {/* Mobile contact button */}
-            <div className="border-foreground/10 border-t p-4">
+            <div className="border-foreground/10 border-t p-4 pb-[calc(1rem+env(safe-area-inset-bottom,0px))]">
               <button
                 className="bg-foreground text-card hover:bg-rust w-full cursor-pointer rounded-full py-3 text-base font-semibold transition-colors"
                 onClick={() => {
@@ -158,8 +167,8 @@ export function Navbar({ className = "" }: NavbarProps) {
               </button>
             </div>
           </div>
-        </div>
-      )}
+        )}
+      </dialog>
 
       <ContactModal
         isOpen={isContactModalOpen}

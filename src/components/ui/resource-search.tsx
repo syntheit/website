@@ -20,7 +20,7 @@ export function ResourceSearch({
         placeholder={resources.search}
         value={searchQuery}
         onChange={(e) => onSearchChange(e.target.value)}
-        className="bg-card border-border text-foreground placeholder:text-muted-foreground focus:border-primary w-full rounded-xl border-[1.5px] py-3 pr-10 pl-11 text-[14px] transition-colors focus:outline-none"
+        className="bg-card border-border text-foreground placeholder:text-muted-foreground focus:border-primary w-full rounded-xl border-[1.5px] py-3 pr-10 pl-11 text-[0.875rem] transition-colors focus:outline-none"
       />
       {searchQuery && (
         <button

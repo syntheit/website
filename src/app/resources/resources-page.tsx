@@ -49,9 +49,9 @@ export function ResourcesPage() {
                 <li key={pick.href}>
                   <SmartLink
                     link={pick}
-                    className="decoration-rust hover:text-rust inline-block font-serif text-[21px] leading-[1.3] font-bold underline decoration-1 underline-offset-4 transition-colors max-md:py-2.5"
+                    className="decoration-rust hover:text-rust inline-block font-serif text-[1.3125rem] leading-[1.3] font-bold underline decoration-1 underline-offset-4 transition-colors max-md:py-2.5"
                   />
-                  <p className="text-muted-foreground mt-0.5 max-w-[520px] text-[16px] leading-[1.6] text-pretty">
+                  <p className="text-muted-foreground mt-0.5 max-w-[520px] text-[1rem] leading-[1.6] text-pretty">
                     {pick.line}
                   </p>
                 </li>

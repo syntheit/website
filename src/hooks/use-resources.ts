@@ -1,8 +1,5 @@
 import { useState, useEffect, useMemo } from "react";
-import {
-  ALL_RESOURCES,
-  type EnrichedResource,
-} from "@/lib/resources";
+import { ALL_RESOURCES, type EnrichedResource } from "@/lib/resources";
 
 // Display-side resource shape — adds the topics field so cards can render
 // the per-resource tag chips from the enrichment.
@@ -48,7 +45,10 @@ function toDisplayResource(r: EnrichedResource): Resource {
 
 // Deterministic shuffle keyed by id — same order across reloads within a
 // tab, different per session. Mulberry32-style hash so SSR/CSR match.
-function bandShuffle(items: EnrichedResource[], seed: number): EnrichedResource[] {
+function bandShuffle(
+  items: EnrichedResource[],
+  seed: number,
+): EnrichedResource[] {
   const tagged = items.map((r) => {
     let h = seed;
     for (let i = 0; i < r.id.length; i++) {
@@ -128,7 +128,11 @@ export function useResources() {
   }, []);
 
   useEffect(() => {
-    if (typeof window !== "undefined") window.location.hash = activeTab;
+    // Replaced, not pushed, or the back button would need an extra press.
+    const hash = activeTab === "all" ? "" : `#${activeTab}`;
+    if (window.location.hash === hash) return;
+    const { pathname, search } = window.location;
+    window.history.replaceState(null, "", pathname + search + hash);
   }, [activeTab]);
 
   const handleSearchChange = (q: string) => {

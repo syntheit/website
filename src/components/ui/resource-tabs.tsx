@@ -26,7 +26,7 @@ export function ResourceTabs({
           <button
             key={tab.id}
             onClick={() => onTabChange(tab.id)}
-            className={`border-foreground shrink-0 cursor-pointer rounded-full border-[1.5px] px-[18px] py-[8px] text-[13px] font-medium transition-all max-md:min-h-11 ${
+            className={`border-foreground shrink-0 cursor-pointer rounded-full border-[1.5px] px-[18px] py-[8px] text-[0.8125rem] font-medium transition-all max-md:min-h-11 pointer-coarse:min-h-11 ${
               isActive
                 ? "bg-foreground text-card"
                 : "text-muted-foreground hover:bg-foreground hover:text-card bg-transparent"

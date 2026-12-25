@@ -78,13 +78,15 @@ async function PhotographyPage() {
                   width={photo.width}
                   height={photo.height}
                   className="bg-card block h-auto w-full"
+                  // Keeps its place if the photo doesn't load.
+                  style={{ aspectRatio: `${photo.width} / ${photo.height}` }}
                   sizes={`(min-width: 1024px) ${Math.ceil(l.share * 90)}vw, (min-width: 768px) ${Math.ceil(m.share * 90)}vw, ${Math.ceil(s.share * 100)}vw`}
                   loading={i < 3 ? "eager" : "lazy"}
                 />
                 {caption && (
                   <span
                     className={cn(
-                      "text-muted-foreground group-hover:text-rust mt-2 block pr-3 text-[14px] leading-[1.4] text-pretty transition-colors md:px-0",
+                      "text-muted-foreground group-hover:text-rust mt-2 block pr-3 text-[0.875rem] leading-[1.4] text-pretty transition-colors md:px-0",
                       s.first ? "pl-gutter" : "pl-2",
                     )}
                   >

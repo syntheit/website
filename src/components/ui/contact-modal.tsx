@@ -44,18 +44,18 @@ export function ContactModal({ isOpen, onClose }: ContactModalProps) {
                 target: "_blank",
                 rel: "noopener noreferrer",
               })}
-              className="group min-w-0 flex-1"
+              className="group min-w-0 flex-1 py-0.5"
             >
               <span className="text-foreground block font-serif text-base font-bold">
                 {item.label}
               </span>
-              <span className="text-muted-foreground group-hover:text-rust block truncate text-[13px] transition-colors">
+              <span className="text-muted-foreground group-hover:text-rust block truncate text-[0.8125rem] transition-colors">
                 {item.value}
               </span>
             </a>
             <button
               onClick={() => handleCopy(item.value, item.label)}
-              className="text-rust hover:text-foreground -my-0.5 -mr-2 min-h-11 cursor-pointer p-2 text-[13px] transition-colors"
+              className="text-rust hover:text-foreground -my-0.5 -mr-2 min-h-11 cursor-pointer p-2 text-[0.8125rem] transition-colors"
               aria-label={`${contact.copy} ${item.label}`}
             >
               {copiedItem === item.label ? contact.copied : contact.copy}

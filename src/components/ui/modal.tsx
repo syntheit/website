@@ -1,12 +1,15 @@
 "use client";
 
-import { useEffect } from "react";
+import { useId } from "react";
+import { useDialog } from "@/hooks/use-dialog";
 import { cn } from "@/lib/utils";
 
 interface ModalProps {
   isOpen: boolean;
   onClose: () => void;
   title?: string;
+  /** What screen readers call it when there's no title on the card. */
+  label?: string;
   description?: string;
   children: React.ReactNode;
   maxWidth?: string;
@@ -18,60 +21,53 @@ export function Modal({
   isOpen,
   onClose,
   title,
+  label,
   description,
   children,
   maxWidth = "max-w-md",
   className,
   stripe = false,
 }: ModalProps) {
-  useEffect(() => {
-    if (isOpen) {
-      document.body.style.overflow = "hidden";
-    } else {
-      document.body.style.overflow = "unset";
-    }
-    return () => {
-      document.body.style.overflow = "unset";
-    };
-  }, [isOpen]);
-
-  if (!isOpen) return null;
+  const titleId = useId();
+  const dialog = useDialog(isOpen, onClose);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-      {/* Backdrop */}
-      <div
-        className="bg-foreground/40 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 absolute inset-0 backdrop-blur-[4px]"
-        data-state={isOpen ? "open" : "closed"}
-        onClick={onClose}
-      />
+    <dialog
+      {...dialog}
+      aria-labelledby={title ? titleId : undefined}
+      aria-label={title ? undefined : label}
+      className={cn(
+        "bg-card text-foreground backdrop:bg-foreground/40 animate-in fade-in-0 zoom-in-95 m-auto max-h-[90dvh] w-[calc(100%-2rem)] flex-col overflow-hidden rounded-2xl shadow-[0_8px_32px_rgba(59,35,20,0.12)] duration-200 backdrop:backdrop-blur-[4px] open:flex",
+        maxWidth,
+        className,
+      )}
+    >
+      {isOpen && (
+        <>
+          {stripe && (
+            <div
+              aria-hidden
+              className="absolute top-0 right-0 left-0 z-10 flex h-1"
+            >
+              <div className="bg-stripe-brown flex-1" />
+              <div className="bg-stripe-burnt flex-1" />
+              <div className="bg-stripe-orange flex-1" />
+              <div className="bg-stripe-amber flex-1" />
+            </div>
+          )}
 
-      {/* Modal */}
-      <div
-        className={cn(
-          "bg-card data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 relative max-h-[90vh] w-full overflow-hidden rounded-2xl p-8 shadow-[0_8px_32px_rgba(59,35,20,0.12)] duration-200",
-          maxWidth,
-          className,
-        )}
-        data-state={isOpen ? "open" : "closed"}
-        onClick={(e) => e.stopPropagation()}
-      >
-        {/* Stripe */}
-        {stripe && (
-          <div className="absolute top-0 right-0 left-0 flex h-1">
-            <div className="bg-stripe-brown flex-1" />
-            <div className="bg-stripe-burnt flex-1" />
-            <div className="bg-stripe-orange flex-1" />
-            <div className="bg-stripe-amber flex-1" />
-          </div>
-        )}
+          <button
+            onClick={onClose}
+            className="bg-card text-muted-foreground hover:text-foreground short:top-3 absolute top-[22px] right-[17px] z-10 flex size-11 cursor-pointer items-center justify-center rounded-full text-[1.5rem] leading-none transition-colors"
+            aria-label="Close"
+          >
+            ×
+          </button>
 
-        {/* Header */}
-        <div className="mb-4 flex items-start justify-between">
-          {title || description ? (
-            <div className="text-left">
+          <div className="short:p-6 min-h-0 overflow-y-auto overscroll-contain p-8">
+            <div className="mb-4 min-h-7 pr-[18px] text-left">
               {title && (
-                <h2 className="text-foreground font-serif text-2xl font-[800]">
+                <h2 id={titleId} className="font-serif text-2xl font-[800]">
                   {title}
                 </h2>
               )}
@@ -81,22 +77,10 @@ export function Modal({
                 </p>
               )}
             </div>
-          ) : (
-            <div />
-          )}
-          <button
-            onClick={onClose}
-            className="text-muted-foreground hover:text-foreground -mt-2.5 -mr-[15px] -mb-1.5 -ml-[11px] flex size-11 shrink-0 cursor-pointer items-center justify-center text-[24px] leading-none transition-colors"
-            aria-label="Close"
-          >
-            ×
-          </button>
-        </div>
-
-        <div className="max-h-[calc(90vh-8rem)] overflow-y-auto">
-          {children}
-        </div>
-      </div>
-    </div>
+            {children}
+          </div>
+        </>
+      )}
+    </dialog>
   );
 }

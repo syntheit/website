@@ -42,7 +42,7 @@ export function RandomResourceSelector({
       <button
         onClick={rollRandomResource}
         disabled={isRolling}
-        className="bg-foreground hover:bg-rust w-full shrink-0 cursor-pointer rounded-full px-6 py-3 text-[13px] font-semibold whitespace-nowrap text-white transition-colors disabled:cursor-not-allowed disabled:opacity-70 sm:w-auto"
+        className="bg-foreground hover:bg-rust w-full shrink-0 cursor-pointer rounded-full px-6 py-3 text-[0.8125rem] font-semibold whitespace-nowrap text-white transition-colors disabled:cursor-not-allowed disabled:opacity-70 sm:w-auto"
       >
         {isRolling
           ? resources.random.rolling

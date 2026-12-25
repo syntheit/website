@@ -11,6 +11,7 @@ import {
 import Map, { Source, Layer, Popup, type MapRef } from "react-map-gl/maplibre";
 import { setWorkerUrl } from "maplibre-gl";
 import type {
+  Map as MapInstance,
   GeoJSONSource,
   ExpressionSpecification,
   MapMouseEvent,
@@ -19,7 +20,10 @@ import type {
 } from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 import type { Place } from "@/types/world";
-import { categoryLabel, countryLabel } from "@/lib/world-places";
+import { button } from "@/components/ui/text-styles";
+import { cn } from "@/lib/utils";
+import { categoryLabel, countryLabel } from "@/lib/world-labels";
+import { isRoomy } from "./is-roomy";
 import { CATEGORY_COLOR, UNCATEGORIZED_COLOR, ICON_PATHS } from "./place-icons";
 
 // maplibre 6 resolves its worker via import.meta.url, which points at a bundled
@@ -30,9 +34,20 @@ if (typeof window !== "undefined") {
   );
 }
 
+export interface MapView {
+  center: [lng: number, lat: number];
+  zoom: number;
+}
+
 export interface PlaceMapHandle {
   flyTo: (target: { lat: number; lng: number; zoom?: number }) => void;
+  getView: () => MapView | null;
+  setView: (view: MapView) => void;
 }
+
+const isTouch = () => window.matchMedia("(pointer: coarse)").matches;
+
+type PointLikeBox = [PointLike, PointLike];
 
 // ── SVG / icon building ─────────────────────────────────────────────────
 
@@ -107,6 +122,47 @@ const FALLBACK_COLOR_EXPRESSION: ExpressionSpecification = (() => {
   return ["case", ...branches, UNCATEGORIZED_COLOR] as ExpressionSpecification;
 })();
 
+type Bounds = [[west: number, south: number], [east: number, north: number]];
+
+function boundsOf(places: Place[]): Bounds | null {
+  let minLng = Infinity,
+    minLat = Infinity,
+    maxLng = -Infinity,
+    maxLat = -Infinity;
+  for (const p of places) {
+    if (p.lng < minLng) minLng = p.lng;
+    if (p.lng > maxLng) maxLng = p.lng;
+    if (p.lat < minLat) minLat = p.lat;
+    if (p.lat > maxLat) maxLat = p.lat;
+  }
+  if (!isFinite(minLng)) return null;
+  return [
+    [minLng, minLat],
+    [maxLng, maxLat],
+  ];
+}
+
+/** Moves the map so it shows all of `places`. */
+function fitPlaces(map: MapInstance, places: Place[], duration: number) {
+  const bounds = boundsOf(places);
+  if (!bounds) return;
+  const roomy = isRoomy();
+  if (roomy || bounds[1][0] - bounds[0][0] < 180) {
+    const padding = roomy ? 60 : 40;
+    map.fitBounds(bounds, { padding, duration, maxZoom: 13 });
+    return;
+  }
+  // The whole world is too small to read on a phone. Show the Americas and
+  // Europe, where most of the places are.
+  const { clientWidth, clientHeight } = map.getContainer();
+  const pxPerDegree = Math.min(clientWidth / 137, clientHeight / 150);
+  map.easeTo({
+    center: [-48, 10],
+    zoom: Math.log2((pxPerDegree * 360) / 512),
+    duration,
+  });
+}
+
 // ── Component ───────────────────────────────────────────────────────────
 
 interface Props {
@@ -117,6 +173,13 @@ interface Props {
   onHover: (id: string | null) => void;
   initialViewState?: { longitude: number; latitude: number; zoom: number };
   autoFit?: boolean;
+  /** The map can't be shown. */
+  onFail?: () => void;
+  /** Part of a page that scrolls, so on touch it takes two fingers to pan. */
+  embedded?: boolean;
+  /** Where to put a selected place, in px from the middle of the map, when
+   *  its details cover part of it. */
+  selectedOffset?: () => [x: number, y: number];
   /** Fires on load and after every pan/zoom with the current map bounds, so the
    *  list can narrow to what's actually on screen. */
   onViewportChange?: (bounds: {
@@ -132,7 +195,10 @@ const PIN_LAYER = "places-pin";
 const FALLBACK_LAYER = "places-fallback";
 const CLUSTER_LAYER = "clusters";
 
-export const PlaceMap = forwardRef<PlaceMapHandle, Props>(function PlaceMap(
+const PlaceMapView = forwardRef<
+  PlaceMapHandle,
+  Props & { onRetry: () => void }
+>(function PlaceMapView(
   {
     places,
     selectedId,
@@ -141,13 +207,18 @@ export const PlaceMap = forwardRef<PlaceMapHandle, Props>(function PlaceMap(
     onHover,
     initialViewState,
     autoFit = true,
+    embedded = false,
+    selectedOffset,
     onViewportChange,
+    onFail,
+    onRetry,
   },
   forwardedRef,
 ) {
   const mapRef = useRef<MapRef | null>(null);
   const aliveRef = useRef(true);
   const [iconsLoaded, setIconsLoaded] = useState(false);
+  const [state, setState] = useState<"loading" | "ready" | "failed">("loading");
 
   useEffect(() => {
     aliveRef.current = true;
@@ -167,6 +238,14 @@ export const PlaceMap = forwardRef<PlaceMapHandle, Props>(function PlaceMap(
           zoom: zoom ?? Math.max(map.getZoom(), 12),
           duration: 800,
         });
+      },
+      getView: () => {
+        const map = mapRef.current?.getMap();
+        if (!map) return null;
+        return { center: map.getCenter().toArray(), zoom: map.getZoom() };
+      },
+      setView: (view) => {
+        mapRef.current?.getMap().jumpTo(view);
       },
     }),
     [],
@@ -198,29 +277,11 @@ export const PlaceMap = forwardRef<PlaceMapHandle, Props>(function PlaceMap(
     [places],
   );
 
-  // Auto-fit on filter change.
+  // Auto-fit on filter change. The first fit happens when the map loads.
+  const readyRef = useRef(false);
   useEffect(() => {
-    if (!autoFit) return;
     const map = mapRef.current?.getMap();
-    if (!map || places.length === 0) return;
-    let minLng = Infinity,
-      minLat = Infinity,
-      maxLng = -Infinity,
-      maxLat = -Infinity;
-    for (const p of places) {
-      if (p.lng < minLng) minLng = p.lng;
-      if (p.lng > maxLng) maxLng = p.lng;
-      if (p.lat < minLat) minLat = p.lat;
-      if (p.lat > maxLat) maxLat = p.lat;
-    }
-    if (!isFinite(minLng)) return;
-    map.fitBounds(
-      [
-        [minLng, minLat],
-        [maxLng, maxLat],
-      ],
-      { padding: 60, duration: 800, maxZoom: 13 },
-    );
+    if (autoFit && map && readyRef.current) fitPlaces(map, places, 800);
   }, [places, autoFit]);
 
   // Fly to selected place. Keyed on selectedId only — we don't want to re-fly
@@ -228,6 +289,8 @@ export const PlaceMap = forwardRef<PlaceMapHandle, Props>(function PlaceMap(
   // is read from the ref rather than the reactive `placeById`.
   const placeByIdRef = useRef(placeById);
   placeByIdRef.current = placeById;
+  const selectedOffsetRef = useRef(selectedOffset);
+  selectedOffsetRef.current = selectedOffset;
   useEffect(() => {
     if (!selectedId) return;
     const place = placeByIdRef.current.get(selectedId);
@@ -237,6 +300,7 @@ export const PlaceMap = forwardRef<PlaceMapHandle, Props>(function PlaceMap(
     map.flyTo({
       center: [place.lng, place.lat],
       zoom: Math.max(map.getZoom(), 14),
+      offset: selectedOffsetRef.current?.() ?? [0, 0],
       duration: 800,
     });
   }, [selectedId]);
@@ -256,12 +320,12 @@ export const PlaceMap = forwardRef<PlaceMapHandle, Props>(function PlaceMap(
       });
     };
     map.on("moveend", emit);
-    if (map.isStyleLoaded()) emit();
-    else void map.once("load", emit);
+    if (state === "ready") emit();
     return () => {
       map.off("moveend", emit);
     };
-  }, [onViewportChange]);
+    // `state`, because there is no map yet on the first run.
+  }, [onViewportChange, state]);
 
   // Drive map highlight via feature-state — no paint re-evaluation, no React
   // churn from interaction state. Two effects, one per highlight kind. Each
@@ -302,10 +366,28 @@ export const PlaceMap = forwardRef<PlaceMapHandle, Props>(function PlaceMap(
     lastHoveredFsId.current = hoveredId;
   }, [hoveredId]);
 
+  // No WebGL, or the map's style couldn't be fetched. Later errors are single
+  // tiles, and the map copes with those.
+  const handleError = () => {
+    if (state !== "loading") return;
+    setState("failed");
+    onFail?.();
+  };
+
   // Register category icons once the style is loaded.
   const handleLoad = () => {
+    setState("ready");
     const map = mapRef.current?.getMap();
     if (!map) return;
+    readyRef.current = true;
+    if (autoFit) fitPlaces(map, places, 0);
+    // Starts open and covers a third of the map on a phone.
+    if (!isRoomy()) {
+      map
+        .getContainer()
+        .querySelector(".maplibregl-ctrl-attrib")
+        ?.classList.remove("maplibregl-compact-show");
+    }
     const tasks: Promise<void>[] = [];
     const swallow = (e: unknown) => {
       void e;
@@ -341,7 +423,7 @@ export const PlaceMap = forwardRef<PlaceMapHandle, Props>(function PlaceMap(
     const pinLayers = iconsLoaded ? [PIN_LAYER] : [FALLBACK_LAYER];
 
     const safeQuery = (
-      point: PointLike,
+      point: PointLike | PointLikeBox,
       layers: string[],
     ): MapGeoJSONFeature[] => {
       try {
@@ -349,6 +431,24 @@ export const PlaceMap = forwardRef<PlaceMapHandle, Props>(function PlaceMap(
       } catch {
         return [];
       }
+    };
+
+    // Pins are smaller than a finger, so a tap takes the closest one within
+    // reach of it.
+    const fingertip = ({ x, y }: { x: number; y: number }): PointLikeBox => [
+      [x - 18, y - 18],
+      [x + 18, y + 18],
+    ];
+    const closestTo = (
+      point: { x: number; y: number },
+      pins: MapGeoJSONFeature[],
+    ) => {
+      const distance = (pin: MapGeoJSONFeature) => {
+        if (pin.geometry.type !== "Point") return Infinity;
+        const at = map.project(pin.geometry.coordinates as [number, number]);
+        return Math.hypot(at.x - point.x, at.y - point.y);
+      };
+      return [...pins].sort((a, b) => distance(a) - distance(b))[0];
     };
 
     let lastHoverId: string | null = null;
@@ -427,11 +527,14 @@ export const PlaceMap = forwardRef<PlaceMapHandle, Props>(function PlaceMap(
         void expandCluster(cluster);
         return;
       }
-      const pin = safeQuery(e.point, pinLayers)[0];
+      const pin = isTouch()
+        ? closestTo(e.point, safeQuery(fingertip(e.point), pinLayers))
+        : safeQuery(e.point, pinLayers)[0];
       onSelect(pin?.properties?.id != null ? String(pin.properties.id) : null);
     };
 
-    map.on("mousemove", onMouseMove);
+    // A tap sends a mousemove too, and the popup would stay behind.
+    if (!isTouch()) map.on("mousemove", onMouseMove);
     map.on("mouseout", onMouseLeave);
     map.on("movestart", onMoveStart);
     map.on("click", onClick);
@@ -452,216 +555,251 @@ export const PlaceMap = forwardRef<PlaceMapHandle, Props>(function PlaceMap(
       : null;
 
   return (
-    <Map
-      ref={mapRef}
-      initialViewState={
-        initialViewState ?? { longitude: -20, latitude: 20, zoom: 1.6 }
-      }
-      mapStyle="https://tiles.openfreemap.org/styles/positron"
-      style={{ width: "100%", height: "100%" }}
-      // No interactiveLayerIds: we do our own queryRenderedFeatures with
-      // try/catch so MapLibre's empty-tile decode throws don't escape.
-      onLoad={handleLoad}
-      cursor="default"
-      attributionControl={{ compact: true }}
-    >
-      <Source
-        id={SOURCE_ID}
-        type="geojson"
-        data={geojson}
-        promoteId="id"
-        cluster
-        clusterMaxZoom={6}
-        clusterRadius={50}
+    <>
+      <Map
+        ref={mapRef}
+        initialViewState={
+          initialViewState ?? { longitude: -20, latitude: 20, zoom: 1.6 }
+        }
+        mapStyle="https://tiles.openfreemap.org/styles/positron"
+        style={{ width: "100%", height: "100%" }}
+        // No interactiveLayerIds: we do our own queryRenderedFeatures with
+        // try/catch so MapLibre's empty-tile decode throws don't escape.
+        onLoad={handleLoad}
+        onError={handleError}
+        cooperativeGestures={
+          embedded && typeof window !== "undefined" && isTouch()
+        }
+        cursor="default"
+        attributionControl={{ compact: true }}
       >
-        <Layer
-          id={CLUSTER_LAYER}
-          type="circle"
-          filter={["has", "point_count"]}
-          paint={{
-            // --rust: white numbers need the darker orange.
-            "circle-color": "#963608",
-            "circle-stroke-width": 2.5,
-            "circle-stroke-color": "rgba(255,255,255,0.92)",
-            "circle-radius": [
-              "step",
-              ["get", "point_count"],
-              14,
-              10,
-              18,
-              50,
-              24,
-              200,
-              30,
-              500,
-              36,
-            ],
-            "circle-opacity": 0.95,
-          }}
-        />
-        <Layer
-          id="cluster-count"
-          type="symbol"
-          filter={["has", "point_count"]}
-          layout={{
-            "text-field": ["get", "point_count_abbreviated"],
-            "text-size": [
-              "step",
-              ["get", "point_count"],
-              12,
-              10,
-              13,
-              50,
-              14,
-              200,
-              15,
-            ],
-            "text-font": ["Noto Sans Bold"],
-            "text-allow-overlap": true,
-          }}
-          paint={{ "text-color": "#FFFFFF" }}
-        />
-        <Layer
-          id="places-halo"
-          type="circle"
-          filter={["!", ["has", "point_count"]]}
-          paint={{
-            "circle-color": "#3B2314",
-            "circle-opacity": 0.18,
-            "circle-radius": HALO_RADIUS_EXPRESSION,
-          }}
-        />
-        <Layer
-          id="favorite-ring"
-          type="circle"
-          filter={[
-            "all",
-            ["!", ["has", "point_count"]],
-            ["==", ["get", "status"], "favorite"],
-          ]}
-          paint={{
-            "circle-color": "rgba(0,0,0,0)",
-            "circle-stroke-width": 2,
-            "circle-stroke-color": "#E8C95A",
-            "circle-radius": [
-              "interpolate",
-              ["linear"],
-              ["zoom"],
-              2,
-              5,
-              6,
-              9,
-              10,
-              13,
-              14,
-              17,
-            ],
-          }}
-        />
-        {!iconsLoaded && (
+        <Source
+          id={SOURCE_ID}
+          type="geojson"
+          data={geojson}
+          promoteId="id"
+          cluster
+          clusterMaxZoom={6}
+          clusterRadius={50}
+        >
           <Layer
-            id={FALLBACK_LAYER}
+            id={CLUSTER_LAYER}
+            type="circle"
+            filter={["has", "point_count"]}
+            paint={{
+              // --rust: white numbers need the darker orange.
+              "circle-color": "#963608",
+              "circle-stroke-width": 2.5,
+              "circle-stroke-color": "rgba(255,255,255,0.92)",
+              "circle-radius": [
+                "step",
+                ["get", "point_count"],
+                14,
+                10,
+                18,
+                50,
+                24,
+                200,
+                30,
+                500,
+                36,
+              ],
+              "circle-opacity": 0.95,
+            }}
+          />
+          <Layer
+            id="cluster-count"
+            type="symbol"
+            filter={["has", "point_count"]}
+            layout={{
+              "text-field": ["get", "point_count_abbreviated"],
+              "text-size": [
+                "step",
+                ["get", "point_count"],
+                12,
+                10,
+                13,
+                50,
+                14,
+                200,
+                15,
+              ],
+              "text-font": ["Noto Sans Bold"],
+              "text-allow-overlap": true,
+            }}
+            paint={{ "text-color": "#FFFFFF" }}
+          />
+          <Layer
+            id="places-halo"
             type="circle"
             filter={["!", ["has", "point_count"]]}
             paint={{
-              "circle-color": FALLBACK_COLOR_EXPRESSION,
+              "circle-color": "#3B2314",
+              "circle-opacity": 0.18,
+              "circle-radius": HALO_RADIUS_EXPRESSION,
+            }}
+          />
+          <Layer
+            id="favorite-ring"
+            type="circle"
+            filter={[
+              "all",
+              ["!", ["has", "point_count"]],
+              ["==", ["get", "status"], "favorite"],
+            ]}
+            paint={{
+              "circle-color": "rgba(0,0,0,0)",
+              "circle-stroke-width": 2,
+              "circle-stroke-color": "#E8C95A",
               "circle-radius": [
                 "interpolate",
                 ["linear"],
                 ["zoom"],
                 2,
-                3,
+                5,
+                6,
+                9,
+                10,
+                13,
                 14,
-                7,
-              ],
-              "circle-stroke-width": 1,
-              "circle-stroke-color": "#FFFFFF",
-              "circle-opacity": 0.9,
-            }}
-          />
-        )}
-        {iconsLoaded && (
-          <Layer
-            id={PIN_LAYER}
-            type="symbol"
-            filter={["!", ["has", "point_count"]]}
-            layout={{
-              "icon-image": [
-                "concat",
-                "pin-",
-                ["coalesce", ["get", "category"], "_uncategorized"],
-              ],
-              "icon-size": PIN_SIZE_EXPRESSION,
-              "icon-allow-overlap": true,
-              "icon-ignore-placement": true,
-            }}
-            paint={{
-              "icon-opacity": [
-                "case",
-                ["==", ["get", "status"], "want-to-go"],
-                0.55,
-                1.0,
+                17,
               ],
             }}
           />
-        )}
-      </Source>
+          {!iconsLoaded && (
+            <Layer
+              id={FALLBACK_LAYER}
+              type="circle"
+              filter={["!", ["has", "point_count"]]}
+              paint={{
+                "circle-color": FALLBACK_COLOR_EXPRESSION,
+                "circle-radius": [
+                  "interpolate",
+                  ["linear"],
+                  ["zoom"],
+                  2,
+                  3,
+                  14,
+                  7,
+                ],
+                "circle-stroke-width": 1,
+                "circle-stroke-color": "#FFFFFF",
+                "circle-opacity": 0.9,
+              }}
+            />
+          )}
+          {iconsLoaded && (
+            <Layer
+              id={PIN_LAYER}
+              type="symbol"
+              filter={["!", ["has", "point_count"]]}
+              layout={{
+                "icon-image": [
+                  "concat",
+                  "pin-",
+                  ["coalesce", ["get", "category"], "_uncategorized"],
+                ],
+                "icon-size": PIN_SIZE_EXPRESSION,
+                "icon-allow-overlap": true,
+                "icon-ignore-placement": true,
+              }}
+              paint={{
+                "icon-opacity": [
+                  "case",
+                  ["==", ["get", "status"], "want-to-go"],
+                  0.55,
+                  1.0,
+                ],
+              }}
+            />
+          )}
+        </Source>
 
-      {hoveredPlace && (
-        <Popup
-          longitude={hoveredPlace.lng}
-          latitude={hoveredPlace.lat}
-          anchor="bottom"
-          offset={18}
-          closeButton={false}
-          closeOnClick={false}
-          className="place-hover-popup"
-        >
-          <div className="max-w-[240px] px-3 py-2">
-            {hoveredPlace.category && (
-              <div className="mb-[2px] text-[9px] font-semibold tracking-[1.5px] text-[#D4581A] uppercase">
-                {categoryLabel(hoveredPlace.category)}
+        {hoveredPlace && (
+          <Popup
+            longitude={hoveredPlace.lng}
+            latitude={hoveredPlace.lat}
+            anchor="bottom"
+            offset={18}
+            closeButton={false}
+            closeOnClick={false}
+            className="place-hover-popup"
+          >
+            <div className="max-w-[240px] px-3 py-2">
+              {hoveredPlace.category && (
+                <div className="text-rust mb-[2px] text-[0.75rem] font-medium">
+                  {categoryLabel(hoveredPlace.category)}
+                </div>
+              )}
+              <div className="text-foreground font-serif text-[0.875rem] leading-tight font-bold">
+                {hoveredPlace.name}
               </div>
-            )}
-            <div className="font-serif text-[14px] leading-tight font-bold text-[#3B2314]">
-              {hoveredPlace.name}
+              <div className="text-muted-foreground mt-[2px] flex items-center gap-1 text-[0.6875rem]">
+                <span>{countryLabel(hoveredPlace.country)}</span>
+                {hoveredPlace.status === "visited" && (
+                  <>
+                    <span className="opacity-50">·</span>
+                    <span className="text-[#5C8B5C]">visited</span>
+                  </>
+                )}
+                {hoveredPlace.status === "want-to-go" && (
+                  <>
+                    <span className="opacity-50">·</span>
+                    <span className="italic">want to go</span>
+                  </>
+                )}
+                {hoveredPlace.status === "favorite" && (
+                  <>
+                    <span className="opacity-50">·</span>
+                    <span className="text-rust font-semibold">★ favorite</span>
+                  </>
+                )}
+              </div>
+              {hoveredPlace.address && (
+                <div className="text-muted-foreground mt-1 truncate text-[0.625rem] opacity-80">
+                  {hoveredPlace.address}
+                </div>
+              )}
+              {hoveredPlace.note && (
+                <div className="text-foreground mt-1 line-clamp-2 text-[0.6875rem] leading-snug italic">
+                  {hoveredPlace.note}
+                </div>
+              )}
             </div>
-            <div className="mt-[2px] flex items-center gap-1 text-[11px] text-[#7A5C42]">
-              <span>{countryLabel(hoveredPlace.country)}</span>
-              {hoveredPlace.status === "visited" && (
-                <>
-                  <span className="opacity-50">·</span>
-                  <span className="text-[#5C8B5C]">visited</span>
-                </>
-              )}
-              {hoveredPlace.status === "want-to-go" && (
-                <>
-                  <span className="opacity-50">·</span>
-                  <span className="italic">want to go</span>
-                </>
-              )}
-              {hoveredPlace.status === "favorite" && (
-                <>
-                  <span className="opacity-50">·</span>
-                  <span className="font-semibold text-[#D4581A]">
-                    ★ favorite
-                  </span>
-                </>
-              )}
-            </div>
-            {hoveredPlace.address && (
-              <div className="mt-1 truncate text-[10px] text-[#7A5C42] opacity-80">
-                {hoveredPlace.address}
-              </div>
-            )}
-            {hoveredPlace.note && (
-              <div className="mt-1 line-clamp-2 text-[11px] leading-snug text-[#3B2314] italic">
-                {hoveredPlace.note}
-              </div>
-            )}
-          </div>
-        </Popup>
+          </Popup>
+        )}
+      </Map>
+      {state !== "ready" && (
+        <div className="bg-card text-muted-foreground absolute inset-0 flex flex-col items-center justify-center gap-3 p-6 pb-20 text-center text-[1rem]">
+          {state === "loading" ? (
+            <p>Loading the map…</p>
+          ) : (
+            <>
+              <p>The map didn&apos;t load.</p>
+              <button
+                onClick={onRetry}
+                className={cn(button, "cursor-pointer")}
+              >
+                Try again
+              </button>
+            </>
+          )}
+        </div>
       )}
-    </Map>
+    </>
   );
 });
+
+export const PlaceMap = forwardRef<PlaceMapHandle, Props>(
+  function PlaceMap(props, ref) {
+    const [attempt, setAttempt] = useState(0);
+    return (
+      <PlaceMapView
+        key={attempt}
+        ref={ref}
+        {...props}
+        onRetry={() => setAttempt((n) => n + 1)}
+      />
+    );
+  },
+);
