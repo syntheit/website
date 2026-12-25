@@ -35,13 +35,35 @@ export const about = {
         "I drink a lot of mate, and I keep notes on every yerba I try. I like them without stems or ground fine, and I don't care much about the brand. My favorite is Kurupí with mint and boldo.",
         "I bike pretty much everywhere, and I cook from scratch most of the time. I also run, and I climb on and off. I'd like to still be doing that when I'm 80.",
         "I'm happy just sitting in a park and watching life happen.",
-        "I learned to drive stick so I could see more of the country.",
+      ],
+    },
+    {
+      title: "Cooking",
+      paragraphs: [
+        "When I cook, I make a big batch of chicken and vegetables in a wok, and I eat it for lunch and dinner until it runs out. That way I don't have to decide what to eat every day.",
+        "I put red lentils in with the rice, which makes it more filling. I go through a lot of kefir too.",
+      ],
+    },
+    {
+      title: "Getting around",
+      paragraphs: [
+        "Buenos Aires is flat, and I hardly ever use the easy gears on my bike. Biking is also how I explore the city.",
+        "I learned to drive stick and bought a car so I could see more of the country. On past road trips I often slept in the front seat, so I wanted a car where the seats recline well.",
+      ],
+    },
+    {
+      title: "What I watch",
+      paragraphs: [
+        "One of my favorite films is Mr. Nobody. A very old man looks back on all the lives he could have had. In one of them he makes his decisions by flipping a coin. I've thought about doing that with a 50p coin I have.",
+        "I also love Almost Famous. It's about a teenager who goes on tour with a band to write about them, and he has my last name.",
+        "On YouTube I like Shiey, who travels on freight trains and hardly edits his videos. I find them calming.",
       ],
     },
     {
       title: "Music",
       paragraphs: [
         "I listen to a lot of French music, like Françoise Hardy and L'Impératrice, plus Fishmans and electronic music like No Mana and Sysdemes.",
+        "L'Impératrice sound a bit like Daft Punk, but as a live band. Fishmans are from Japan, and the song of theirs I love is Long Season. It's 35 minutes long.",
       ],
     },
   ] satisfies TextSection[],
