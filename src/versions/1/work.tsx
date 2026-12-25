@@ -1,5 +1,5 @@
 import { Turn } from "@/components/stripes";
-import { Footer } from "@/components/ui/footer";
+import { Footer } from "./footer";
 import { Page } from "@/components/ui/page";
 import { SmartLink } from "@/components/ui/smart-link";
 import { h1, link, prose, titleTop } from "@/components/ui/text-styles";

@@ -1,0 +1,82 @@
+/* How contact and the phone menu come and go. In a browser too old for
+   @starting-style they arrive without the motion. */
+.popup[data-motion] {
+  --in: cubic-bezier(0.2, 0.7, 0.2, 1);
+  animation: none;
+}
+.popup[data-motion][open] {
+  transition: opacity 160ms ease-out;
+}
+@starting-style {
+  .popup[data-motion][open] {
+    opacity: 0;
+  }
+}
+/* Closed, but still in sight for a moment, see Popup. */
+.popup[data-leaving]:not([open]) {
+  display: flex;
+  z-index: 100;
+  pointer-events: none;
+  animation: popup-leave 140ms ease-in forwards;
+}
+@keyframes popup-leave {
+  to {
+    opacity: 0;
+  }
+}
+
+.popup .door {
+  --swing: 60deg;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* The card rises and its door opens. On the way out both go back. */
+  .popup[data-motion="card"][open] > * {
+    transition: transform 220ms var(--in);
+  }
+  .popup[open] .door-leaf {
+    transition: transform 520ms cubic-bezier(0.35, 0, 0.15, 1) 150ms;
+  }
+  .popup[open] .door-leaf-right {
+    transition-delay: 190ms;
+  }
+  .popup[data-motion="card"][data-leaving]:not([open]) {
+    > * {
+      animation: card-leave 140ms ease-in forwards;
+    }
+    .door-leaf {
+      animation: door-shut 110ms ease-in-out forwards;
+    }
+  }
+  @keyframes card-leave {
+    to {
+      transform: translateY(8px);
+    }
+  }
+  @keyframes door-shut {
+    to {
+      transform: none;
+    }
+  }
+
+  /* The last of the seven names is in place after 230ms. */
+  .popup[data-motion="menu"][open] [data-name] {
+    transition:
+      opacity 110ms ease-out,
+      transform 110ms var(--in);
+    transition-delay: calc(var(--name) * 20ms);
+  }
+
+  @starting-style {
+    .popup[data-motion="card"][open] > * {
+      transform: translateY(10px);
+    }
+    .popup[open] .door-leaf {
+      transform: none;
+    }
+    .popup[data-motion="menu"][open] [data-name] {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+  }
+}

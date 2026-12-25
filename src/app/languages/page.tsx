@@ -5,13 +5,7 @@ import { Navbar } from "@/components/ui/navbar";
 import { Page } from "@/components/ui/page";
 import { SmartLink } from "@/components/ui/smart-link";
 import { button, h1, h2, prose, titleTop } from "@/components/ui/text-styles";
-import {
-  languages,
-  languagesMeta,
-  type Language,
-  type LanguageId,
-  type Mistake,
-} from "@/content/languages";
+import { languages, languagesMeta, type Language } from "@/content/languages";
 import type { TextSection } from "@/content/types";
 import { pageMetadata } from "@/lib/page-metadata";
 import { cn } from "@/lib/utils";
@@ -20,15 +14,10 @@ import { versioned } from "@/versions";
 export const metadata = pageMetadata(languagesMeta);
 
 const ALL = languages.list.map(({ id }) => id);
-const NAMES = Object.fromEntries(
-  languages.list.map(({ id, name }) => [id, name]),
-) as Record<LanguageId, string>;
 
 /** Leaves room for the strands on the left of every row. */
 const ROW =
   "relative pl-[calc(194*var(--u)+18px)] md:pl-[calc(194*var(--u)+64px)]";
-const MISTAKE_COLUMNS =
-  "xl:grid xl:grid-cols-[1.5fr_1.2fr_0.8fr_1.1fr] xl:gap-x-8";
 
 function LanguageRow({
   language,
@@ -70,54 +59,6 @@ function LanguageRow({
   );
 }
 
-function MistakeRow({ mistake }: { mistake: Mistake }) {
-  const labels = languages.mistakeLabels;
-  const rows = [
-    {
-      label: labels.meant,
-      value: mistake.meant.join(" / "),
-      lang: mistake.speaking,
-    },
-    {
-      label: labels.from,
-      value: mistake.from.map((id) => NAMES[id]).join(" or "),
-    },
-    { label: labels.gloss, value: mistake.gloss },
-  ];
-  return (
-    <li className={cn(ROW, "pt-[17px] pb-8 md:pt-[41px] md:pb-14")}>
-      <Strands
-        running={ALL}
-        touch={{ from: mistake.from, into: mistake.speaking }}
-      />
-      <dl
-        className={cn(
-          MISTAKE_COLUMNS,
-          "items-baseline space-y-2 text-[1rem] leading-[1.5] xl:space-y-0",
-        )}
-      >
-        <div>
-          <dt className="sr-only">{labels.said}</dt>
-          <dd
-            lang={mistake.speaking}
-            className="font-serif text-[1.375rem] leading-[1.2] font-bold md:text-[1.75rem]"
-          >
-            {mistake.said}
-          </dd>
-        </div>
-        {rows.map((row) => (
-          <div key={row.label} className="md:flex md:gap-4 xl:block">
-            <dt className="text-muted-foreground text-[0.875rem] md:w-24 md:shrink-0 md:text-[1rem] xl:sr-only">
-              {row.label}
-            </dt>
-            <dd lang={row.lang}>{row.value}</dd>
-          </div>
-        ))}
-      </dl>
-    </li>
-  );
-}
-
 function Section({ section }: { section: TextSection }) {
   return (
     <section>
@@ -133,11 +74,9 @@ function Section({ section }: { section: TextSection }) {
 
 /**
  * The line steps out of the way and the languages take over: a strand each,
- * starting on the row where the language came in, and leaning into another
- * one on the row where it caused a mistake.
+ * starting on the row where the language came in.
  */
 function LanguagesPage() {
-  const labels = languages.mistakeLabels;
   return (
     <Page>
       <div className="relative">
@@ -166,35 +105,9 @@ function LanguagesPage() {
           ))}
         </ol>
 
-        <section>
-          <div className={cn(ROW, "pt-14 pb-6 md:pt-24 md:pb-8")}>
-            <Strands running={ALL} />
-            <h2 className={cn(h2, "mb-5")}>{languages.mistakesTitle}</h2>
-            <p className={cn(prose, "max-w-[620px]")}>
-              {languages.mistakesIntro}
-            </p>
-            <div
-              aria-hidden
-              className={cn(
-                MISTAKE_COLUMNS,
-                "text-muted-foreground mt-14 hidden text-[1rem]",
-              )}
-            >
-              <span>{labels.said}</span>
-              <span>{labels.meant}</span>
-              <span>{labels.from}</span>
-              <span>{labels.gloss}</span>
-            </div>
-          </div>
-          <ul>
-            {languages.mistakes.map((mistake) => (
-              <MistakeRow key={mistake.said} mistake={mistake} />
-            ))}
-          </ul>
-          <div className={cn(ROW, "h-6 md:h-16")}>
-            <Strands running={ALL} />
-          </div>
-        </section>
+        <div className={cn(ROW, "h-6 md:h-16")}>
+          <Strands running={ALL} />
+        </div>
 
         <div className="relative">
           <StrandsExit className="lg:absolute" />

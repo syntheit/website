@@ -3,7 +3,7 @@
 import { Menu } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
 import { contact, menu, nav, site } from "@/content/site";
 import { leaveOverlay } from "@/hooks/use-back-to-close";
 import { cn } from "@/lib/utils";
@@ -18,6 +18,9 @@ const NAME =
 /** Seven of these fill a phone screen, however tall it is. */
 const PAGE_NAME =
   "font-serif text-[clamp(1.75rem,5.6svh,min(3rem,12vw))] leading-[1.1] font-black tracking-tight";
+
+/** Its turn when the names arrive, see popup.css. */
+const nth = (i: number) => ({ "--name": i }) as CSSProperties;
 
 export function Navbar({ className }: { className?: string }) {
   const [open, setOpen] = useState<"menu" | "contact" | null>(null);
@@ -93,6 +96,7 @@ export function Navbar({ className }: { className?: string }) {
         open={open === "menu"}
         onClose={() => setOpen((now) => (now === "menu" ? null : now))}
         label={labels.menu}
+        motion="menu"
         className="ml-auto flex min-h-full flex-col sm:mb-auto sm:min-h-0 sm:w-[420px] sm:overflow-hidden sm:rounded-bl-(--bend)"
       >
         <div
@@ -109,8 +113,8 @@ export function Navbar({ className }: { className?: string }) {
           </div>
           <nav className="mt-[min(5svh,40px)]">
             <ul className="landscape:max-md:grid landscape:max-md:grid-cols-2">
-              {nav.map((item) => (
-                <li key={item.href}>
+              {nav.map((item, i) => (
+                <li key={item.href} data-name style={nth(i)}>
                   <Link
                     href={item.href}
                     data-title
@@ -140,7 +144,9 @@ export function Navbar({ className }: { className?: string }) {
             "px-gutter cursor-pointer pt-[max(14px,3svh)] pb-[calc(max(14px,3svh)+env(safe-area-inset-bottom,0px))] text-left outline-offset-[-6px]! hover:underline sm:hidden",
           )}
         >
-          {contact.button}
+          <span data-name className="block" style={nth(nav.length)}>
+            {contact.button}
+          </span>
         </button>
       </Popup>
 

@@ -3,8 +3,7 @@ import type { PageMeta, TextSection } from "./types";
 
 export const languagesMeta: PageMeta = {
   title: "Languages",
-  description:
-    "Where each of my languages came from, and the mistakes I make when they mix.",
+  description: "Where each of my languages came from.",
   path: "/languages",
 };
 
@@ -21,19 +20,6 @@ export interface Language {
    * when I started using or studying the language, not a level.
    */
   since: { stage: "childhood" | "middle school" | "adult"; year?: number };
-}
-
-/** Something I said wrong because another language got in the way. */
-export interface Mistake {
-  /** The language I was speaking. */
-  speaking: LanguageId;
-  said: string;
-  /** What it should have been. More than one if there are options. */
-  meant: string[];
-  /** The language that caused it. More than one if it could be either. */
-  from: LanguageId[];
-  /** In English. */
-  gloss: string;
 }
 
 export const languages = {
@@ -88,59 +74,6 @@ export const languages = {
       since: { stage: "adult", year: 2025 },
     },
   ] satisfies Language[],
-  mistakesTitle: "Mistakes I've made",
-  mistakesIntro:
-    "I keep a list of my mistakes. These are some where another language got in the way.",
-  mistakeLabels: {
-    said: "Mistake",
-    meant: "Should be",
-    from: "Because of",
-    gloss: "In English",
-  },
-  mistakes: [
-    {
-      speaking: "es",
-      said: "un otro chat",
-      meant: ["otro chat"],
-      from: ["fr"],
-      gloss: "another chat",
-    },
-    {
-      speaking: "es",
-      said: "todas las informaciones",
-      meant: ["toda la información"],
-      from: ["fr"],
-      gloss: "all the information",
-    },
-    {
-      speaking: "es",
-      said: "hago un error",
-      meant: ["me equivoco", "la pifio"],
-      from: ["en"],
-      gloss: "I make a mistake",
-    },
-    {
-      speaking: "es",
-      said: "no está usado acá",
-      meant: ["no se usa acá"],
-      from: ["en"],
-      gloss: "it isn't used here",
-    },
-    {
-      speaking: "es",
-      said: "depender en",
-      meant: ["depender de"],
-      from: ["en"],
-      gloss: "to depend on",
-    },
-    {
-      speaking: "ru",
-      said: "заробити",
-      meant: ["заработать"],
-      from: ["uk"],
-      gloss: "to earn",
-    },
-  ] satisfies Mistake[],
   sections: [
     {
       title: "What I've noticed",

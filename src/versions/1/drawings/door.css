@@ -1,0 +1,29 @@
+/* The leaves are elements of their own, because the browser only turns HTML in
+   real perspective. All in shares of the box, so --door is the only size. */
+.door {
+  --swing: 0deg;
+  position: relative;
+  display: block;
+  width: var(--door);
+  aspect-ratio: 220 / 400;
+  perspective: calc(var(--door) * 2.6);
+  perspective-origin: 50% 62%;
+}
+.door > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.door > .door-leaf {
+  inset: 34.5% auto auto 11.8182%;
+  width: 37.2727%;
+  height: 62%;
+  transform: rotateY(var(--swing));
+  transform-origin: 0 50%;
+}
+.door > .door-leaf-right {
+  inset: 34.5% 11.8182% auto auto;
+  transform: rotateY(calc(var(--swing) * -1));
+  transform-origin: 100% 50%;
+}

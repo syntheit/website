@@ -21,7 +21,7 @@ const SUMMERS: Record<string, Months[]> = {
     ["2024-05", "2024-08"],
   ],
 };
-const SCHOOL: Months = ["2022-09", "2024-12"];
+const SCHOOL: Months = ["2022-08", "2024-12"];
 
 const monthOf = (date: string) => {
   const [year = 0, month = 1] = date.split("-").map(Number);

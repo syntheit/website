@@ -1,9 +1,9 @@
 import Link from "next/link";
 import { STRIPES } from "@/components/stripes";
-import { FooterText } from "@/components/ui/footer";
 import { Shell } from "@/components/ui/shell";
 import { button } from "@/components/ui/text-styles";
 import { notFound } from "@/content/site";
+import { FooterText } from "./footer";
 import { Navbar } from "./navbar";
 
 /** The line closed on itself, drawn in the units of the 4s beside it. */

@@ -1,13 +1,14 @@
 import Image from "next/image";
 import { Straight, Turn } from "@/components/stripes";
-import { Footer } from "@/components/ui/footer";
 import { Page } from "@/components/ui/page";
 import { h1, prose, titleTop } from "@/components/ui/text-styles";
 import { about, type Quote } from "@/content/about";
 import type { TextSection } from "@/content/types";
 import { getPhotos, type Photo } from "@/lib/photos";
 import { cn } from "@/lib/utils";
+import { Bicycle, Coin, Mate } from "./drawings";
 import { FIELDS } from "./fields";
+import { Footer } from "./footer";
 import { Navbar } from "./navbar";
 import { PexelsImage } from "./pexels-image";
 import { PHOTOS } from "./photo-ids";
@@ -22,7 +23,7 @@ const SIZES = {
   large: {
     title: cn(
       h1,
-      "mb-6 text-[min(2.75rem,10.8vw)] md:text-[2.75rem] lg:text-[4rem]",
+      "mb-6 text-[min(2.75rem,10.8vw)] leading-[1.05] md:text-[2.75rem] lg:text-[3.25rem] xl:text-[4rem]",
     ),
     text: "space-y-5 text-[1.1875rem] leading-[1.6] text-pretty max-w-[640px] lg:text-[1.375rem] lg:leading-[1.55]",
   },
@@ -158,6 +159,7 @@ export default async function AboutPage() {
           />
           <div className="max-md:px-gutter max-lg:md:pr-gutter space-y-12 md:space-y-14">
             <Section section={daily} />
+            <Mate className="h-[150px] w-auto md:h-[176px]" />
             <Section
               section={cooking}
               size="small"
@@ -167,7 +169,10 @@ export default async function AboutPage() {
         </div>
 
         <div className="px-gutter grid grid-cols-1 items-end gap-x-14 gap-y-12 pt-16 md:grid-cols-[minmax(0,8fr)_minmax(0,4fr)] lg:pt-28 lg:pr-0">
-          <Section section={around} size="large" />
+          <div>
+            <Bicycle className="mb-10 h-auto w-[min(260px,70%)] lg:mb-14 lg:w-[400px]" />
+            <Section section={around} size="large" />
+          </div>
           <Picture
             photo={find(PHOTOS.autumn)}
             sizes="(min-width: 768px) 28vw, 62vw"
@@ -190,7 +195,11 @@ export default async function AboutPage() {
             "px-gutter mt-14 grid grid-cols-1 gap-x-16 gap-y-12 rounded-br-(--bend) pt-12 pb-20 md:mt-20 md:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:-ml-(--bleed) lg:pt-16 lg:pr-14 lg:pl-[calc(var(--gutter)+var(--bleed))]",
           )}
         >
-          <Section section={watching} className="[&_p]:text-foreground" />
+          {/* The coin from the film's paragraph, on the edge. */}
+          <div className="relative">
+            <Coin className="absolute -top-[6.5rem] right-0 h-auto w-[104px] [--draw-amber:var(--card)] md:-right-8 xl:-top-[8.25rem] xl:right-0 xl:w-[148px]" />
+            <Section section={watching} className="[&_p]:text-foreground" />
+          </div>
           <div className="space-y-12 md:pt-1.5">
             {rest.map((section) => (
               <Section key={section.title} section={section} size="small" />

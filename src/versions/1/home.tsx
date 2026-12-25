@@ -1,11 +1,11 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Turn } from "@/components/stripes";
-import { Footer } from "@/components/ui/footer";
 import { Page } from "@/components/ui/page";
 import { SmartLink } from "@/components/ui/smart-link";
 import { button, prose } from "@/components/ui/text-styles";
 import { home } from "@/content/home";
+import { Footer } from "./footer";
 import { Navbar } from "./navbar";
 
 const AFTER_RAIL_BEND = "calc(var(--rail) + var(--bend))";

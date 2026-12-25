@@ -28,7 +28,7 @@ export const home = {
     {
       label: "Languages",
       href: "/languages",
-      text: "The mistakes I make when my languages mix.",
+      text: "Where each of my languages came from.",
     },
     {
       label: "The map",
