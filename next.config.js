@@ -1,7 +1,8 @@
 /** @type {import("next").NextConfig} */
 const config = {
   output: 'standalone',
-  allowedDevOrigins: ['harbor', '100.109.63.87', 'raven'],
+  // Dev server is opened over Tailscale, by machine name or 100.x address.
+  allowedDevOrigins: ['harbor', 'raven', '100.*.*.*'],
   async redirects() {
     return [
       // /travel and /minigames were removed in the v2 redesign.
