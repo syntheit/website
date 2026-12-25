@@ -1,0 +1,148 @@
+/* --p is the pitch of the wall stripes: one stripe plus one gap. Every shape on
+   the page is measured in it, so a gesture scales with the screen like paint on
+   a wall. */
+.wall {
+  --p: clamp(30px, 9.2vw, 42px);
+  --title: clamp(56px, 19vw, 120px);
+}
+@media (min-width: 48rem) {
+  .wall {
+    --p: 7vw;
+  }
+}
+@media (min-width: 64rem) {
+  .wall {
+    --p: clamp(50px, min(5.6vw, 9svh), 112px);
+    --title: clamp(100px, 12vw, 200px);
+  }
+}
+
+/* A field of solid colour. Stripes only ever stop at the edge of the screen or
+   at one of these. The stripe that shares the field's colour turns cream. */
+.wall[data-ground],
+.wall [data-ground] {
+  color: var(--foreground);
+  background: var(--background);
+  --stripe-brown: color-mix(
+    in srgb,
+    var(--ink-brown) var(--ink-mix),
+    var(--background)
+  );
+  --stripe-burnt: color-mix(
+    in srgb,
+    var(--ink-burnt) var(--ink-mix),
+    var(--background)
+  );
+  --stripe-orange: color-mix(
+    in srgb,
+    var(--ink-orange) var(--ink-mix),
+    var(--background)
+  );
+  --stripe-amber: color-mix(
+    in srgb,
+    var(--ink-amber) var(--ink-mix),
+    var(--background)
+  );
+}
+.wall [data-ground="brown"] {
+  --background: #3b2314;
+  --foreground: #f5ebd9;
+  --card: #3b2314;
+  --muted-foreground: #e8d5b7;
+  --rust: #e8c95a;
+  --border: rgba(245, 235, 217, 0.2);
+  --ink-brown: #f5ebd9;
+}
+.wall[data-ground="orange"],
+.wall [data-ground="orange"] {
+  --background: #e8941a;
+  --muted-foreground: #3b2314;
+  --rust: #3b2314;
+  --ink-orange: #f5ebd9;
+}
+.wall [data-ground="amber"] {
+  --background: #e8c95a;
+  --muted-foreground: #3b2314;
+  --rust: #3b2314;
+  --ink-amber: #f5ebd9;
+}
+
+.wall :focus-visible {
+  outline: 3px solid var(--foreground);
+  outline-offset: 4px;
+}
+
+/* Buttons shared with the other versions. White on orange is too faint for text
+   this small. */
+.wall button.bg-primary {
+  min-height: 44px;
+  color: var(--card);
+  background: var(--foreground);
+  border-color: var(--foreground);
+}
+
+/* Nav links sit on the left edge with everything else, which leaves the right
+   of the screen to the stripes. */
+.wall > nav ul {
+  left: calc(var(--gutter) + 185px);
+  translate: none;
+}
+.wall[data-page="home"] > nav ul {
+  left: var(--gutter);
+}
+@media (max-width: 63.99rem) {
+  .wall > nav button {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  .wall > nav button:last-child {
+    display: grid;
+    place-items: center;
+    margin-right: -12px;
+  }
+  .wall > nav > a,
+  .wall > footer a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+}
+
+.wall[data-page="home"] {
+  --title: clamp(40px, 14vw, 104px);
+  --p: clamp(20px, 6.6vw, 40px);
+  --home-port: calc(100% - 64px);
+}
+@media (min-width: 40rem) {
+  .wall[data-page="home"] {
+    --p: clamp(30px, 5vw, 40px);
+    --home-port: var(--port);
+  }
+}
+@media (min-width: 64rem) {
+  .wall[data-page="home"] {
+    --p: clamp(46px, min(5vw, 8svh), 78px);
+    --title: clamp(84px, 8.4vw, 128px);
+  }
+}
+
+/* The disc on the 404 page starts in line and slips. */
+.turned {
+  rotate: 52deg;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .turned {
+    animation: slip 0.9s cubic-bezier(0.3, 0, 0.1, 1) 0.5s backwards;
+  }
+}
+@keyframes slip {
+  from {
+    rotate: 0deg;
+  }
+}
+
+@media (min-width: 64rem) {
+  .wall[data-page="resources"] {
+    --p: clamp(46px, min(5vw, 8svh), 78px);
+  }
+}
