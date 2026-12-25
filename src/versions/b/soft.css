@@ -1,0 +1,156 @@
+/* Shared by every page in this version. Lanes are measured from the left of a
+   full-width parent, and point at the left edge of the band. */
+.soft {
+  /* Distance between two stripes. Whole pixels, so the pieces of a route line up. */
+  --unit: 12px;
+  --stroke: 8px;
+  --band: calc(3 * var(--unit) + var(--stroke));
+  --turn: calc(6 * var(--unit) + var(--stroke) / 2);
+  --edge: calc(50% - min(50%, var(--shell) / 2) + var(--gutter));
+  --lane-port: calc(var(--port) - var(--band));
+  --lane-left: calc(var(--edge) + var(--unit));
+  --lane-right: calc(100% - var(--edge) - var(--band) - var(--unit));
+  /* Work: the end of the wide curve next to the title. */
+  --lane-sweep: var(--lane-left);
+  /* Languages: the U-turn around the list. */
+  --sweep: 96px;
+  --hairpin: 110px;
+  --hairpin-inset: 14px;
+  --lane-hairpin: var(--hairpin-inset);
+  /* Photos: the title's size, and the last bend under the gallery. */
+  --title: 27vw;
+  --lane-end: var(--lane-left);
+}
+
+.soft .soft-stripes {
+  --pitch: var(--unit);
+  --band: inherit;
+  --stroke: inherit;
+  --bend: var(--turn);
+}
+@media (min-width: 48rem) {
+  .soft {
+    --unit: 18px;
+    --stroke: 12px;
+    --hairpin: 180px;
+    --hairpin-inset: 22px;
+  }
+}
+@media (min-width: 64rem) {
+  .soft {
+    --unit: 22px;
+    --stroke: 16px;
+    --lane-sweep: calc(var(--edge) + min(48vw, 690px));
+    --sweep: min(25vw, 350px);
+    --hairpin: 240px;
+    --lane-hairpin: var(--lane-left);
+    --title: min(17vw, 244px);
+    --lane-end: 30%;
+  }
+}
+@media (min-width: 80rem) {
+  .soft {
+    --unit: 28px;
+    --stroke: 20px;
+  }
+}
+
+/* A page with a bigger drawing. */
+.soft.soft-large {
+  --unit: 14px;
+  --stroke: 10px;
+}
+@media (min-width: 48rem) {
+  .soft.soft-large {
+    --unit: 24px;
+    --stroke: 16px;
+  }
+}
+@media (min-width: 64rem) {
+  .soft.soft-large {
+    --unit: 28px;
+    --stroke: 20px;
+  }
+}
+@media (min-width: 80rem) {
+  .soft.soft-large {
+    --unit: 36px;
+    --stroke: 26px;
+  }
+}
+
+/* The radius that sits inside a turn, one gap away from it. */
+.soft .soft-nest {
+  --nest: calc(var(--turn) - var(--band) - var(--unit));
+}
+
+/* The portrait on About, with the band arching over it. */
+.soft .soft-arch {
+  --photo: calc(100vw - 2 * (var(--gutter) + var(--unit) + var(--around)));
+  --photo-height: max(var(--photo) * 1.28, 150px);
+  --around: calc(var(--band) + var(--unit) / 2);
+  --arch: calc(var(--photo) + 2 * var(--around));
+  --arch-left: calc(var(--lane-right) + var(--band) - var(--arch));
+  --turn: calc(var(--arch) / 2);
+}
+@media (min-width: 48rem) {
+  .soft .soft-arch {
+    --photo: 320px;
+  }
+}
+@media (min-width: 64rem) {
+  .soft .soft-arch {
+    --photo: 280px;
+  }
+}
+@media (min-width: 80rem) {
+  .soft .soft-arch {
+    --photo: 390px;
+  }
+}
+
+/* Resource cards come from the base. Here they stay put, and their tags are
+   plain text. */
+.soft .soft-cards .group {
+  translate: none;
+  border-color: transparent;
+  box-shadow: none;
+}
+/* The random pick, which opens inside the search panel. */
+.soft .soft-panel .group {
+  background: color-mix(in srgb, var(--background) 60%, var(--card));
+}
+.soft .soft-panel .mx-auto {
+  margin-left: 0;
+}
+@media (max-width: 63.99rem) {
+  .soft .soft-cards .group .shrink-0 > * {
+    padding: 15px;
+    margin-block: -11px;
+  }
+}
+.soft .soft-cards .group .flex-wrap {
+  column-gap: 12px;
+}
+.soft .soft-cards .group .flex-wrap > * {
+  padding: 0;
+  background: none;
+  font-family: inherit;
+  font-size: 13px;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+/* Big type that crosses the stripes needs an edge when they're full strength. */
+[data-ink="full"] .soft .soft-over {
+  -webkit-text-stroke: var(--over, 0.08em) var(--background);
+  paint-order: stroke fill;
+}
+
+.soft ::selection {
+  background: var(--ink-amber);
+}
+.soft :focus-visible {
+  outline: 3px solid var(--rust);
+  outline-offset: 3px;
+}
