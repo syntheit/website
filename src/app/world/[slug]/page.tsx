@@ -4,6 +4,7 @@ import { resourcesForLocation } from "@/lib/resources";
 import { allKnownCountrySlugs, deriveLocation } from "@/lib/derive-location";
 import { locations } from "@/data/world-data";
 import { notFound } from "next/navigation";
+import { versioned } from "@/versions";
 import type { Metadata } from "next";
 
 interface PageProps {
@@ -28,7 +29,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   };
 }
 
-export default async function WorldSlugPage({ params }: PageProps) {
+async function WorldSlugPage({ params }: PageProps) {
   const { slug } = await params;
   const location = deriveLocation(slug);
   if (!location) notFound();
@@ -38,3 +39,5 @@ export default async function WorldSlugPage({ params }: PageProps) {
     <LocationDetail location={location} resources={resources} places={places} />
   );
 }
+
+export default versioned("country", WorldSlugPage);

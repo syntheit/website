@@ -1,5 +1,3 @@
-"use client";
-
 export function StripeSnake() {
   return (
     <div
@@ -29,10 +27,9 @@ export function StripeSnake() {
             A 120 120 0 0 0 180 1580
             V 1900
           "
-          stroke="#3B2314"
+          className="stroke-stripe-brown"
           strokeWidth="14"
           strokeLinecap="round"
-          opacity="0.28"
         />
 
         {/* Line 1 - Burnt Orange */}
@@ -52,10 +49,9 @@ export function StripeSnake() {
             A 100 100 0 0 0 200 1580
             V 1900
           "
-          stroke="#D4581A"
+          className="stroke-stripe-burnt"
           strokeWidth="14"
           strokeLinecap="round"
-          opacity="0.28"
         />
 
         {/* Line 2 - Orange */}
@@ -75,10 +71,9 @@ export function StripeSnake() {
             A 80 80 0 0 0 220 1580
             V 1900
           "
-          stroke="#E8941A"
+          className="stroke-stripe-orange"
           strokeWidth="14"
           strokeLinecap="round"
-          opacity="0.28"
         />
 
         {/* Line 3 - Amber (outermost on right turns, innermost on left turns) */}
@@ -98,10 +93,9 @@ export function StripeSnake() {
             A 60 60 0 0 0 240 1580
             V 1900
           "
-          stroke="#E8C95A"
+          className="stroke-stripe-amber"
           strokeWidth="14"
           strokeLinecap="round"
-          opacity="0.28"
         />
       </svg>
     </div>

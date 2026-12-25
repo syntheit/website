@@ -1,17 +1,19 @@
 import Link from "next/link";
+import { Footer } from "@/components/ui/footer";
 import { Navbar } from "@/components/ui/navbar";
+import { versionedSlot } from "@/versions";
 
-export default function NotFound() {
+function NotFound() {
   return (
     <main className="flex flex-col min-h-screen bg-background">
       <Navbar />
 
-      <div className="flex flex-1 justify-center items-center px-4">
-        <div className="flex flex-col items-center gap-6 text-center">
+      <div className="flex flex-1 justify-center items-center px-gutter">
+        <div className="flex w-full flex-col items-center gap-6 text-center">
           {/* 404 */}
           <h1 className="font-serif font-black text-[120px] leading-none tracking-tight">
             <span className="text-foreground">4</span>
-            <span className="text-primary">0</span>
+            <span className="text-rust">0</span>
             <span className="text-foreground">4</span>
           </h1>
 
@@ -43,13 +45,17 @@ export default function NotFound() {
 
           {/* Stripe */}
           <div className="flex gap-[3px] h-[6px] w-[400px] max-w-full mt-4">
-            <div className="flex-1 rounded-full bg-[#3B2314]" />
-            <div className="flex-1 rounded-full bg-[#D4581A]" />
-            <div className="flex-1 rounded-full bg-[#E8941A]" />
-            <div className="flex-1 rounded-full bg-[#E8C95A]" />
+            <div className="flex-1 rounded-full bg-ink-brown" />
+            <div className="flex-1 rounded-full bg-ink-burnt" />
+            <div className="flex-1 rounded-full bg-ink-orange" />
+            <div className="flex-1 rounded-full bg-ink-amber" />
           </div>
         </div>
       </div>
+
+      <Footer />
     </main>
   );
 }
+
+export default versionedSlot("notFound", NotFound);

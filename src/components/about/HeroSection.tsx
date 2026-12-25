@@ -23,7 +23,7 @@ export function HeroSection({ intro }: HeroSectionProps) {
 
       <div className="space-y-5">
         <h1 className="font-serif text-[42px] font-black leading-tight tracking-tight md:text-[52px]">
-          About <span className="italic text-primary">Daniel</span>
+          About <span className="italic text-rust">Daniel</span>
         </h1>
         {draftCopy(intro) && (
           <p className="mx-auto max-w-xl text-[15px] leading-relaxed text-muted-foreground">

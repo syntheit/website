@@ -1,5 +1,7 @@
 @import "tailwindcss";
 @import "tw-animate-css";
+@import "../components/stripes/stripes.css";
+@source not "../versions/dev";
 
 @theme inline {
   --font-sans: var(--font-dm-sans), ui-sans-serif, system-ui, sans-serif;
@@ -29,6 +31,21 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
+  --color-rust: var(--rust);
+  --color-track: var(--track);
+  --color-sidebar: var(--sidebar);
+
+  --color-ink-brown: var(--ink-brown);
+  --color-ink-burnt: var(--ink-burnt);
+  --color-ink-orange: var(--ink-orange);
+  --color-ink-amber: var(--ink-amber);
+  --color-stripe-brown: var(--stripe-brown);
+  --color-stripe-burnt: var(--stripe-burnt);
+  --color-stripe-orange: var(--stripe-orange);
+  --color-stripe-amber: var(--stripe-amber);
+
+  --container-shell: var(--shell);
+  --spacing-gutter: var(--gutter);
 
   --shadow-2xs: 0px 4px 8px 0px hsl(0 0% 0% / 0.03);
   --shadow-xs: 0px 4px 8px 0px hsl(0 0% 0% / 0.03);
@@ -52,14 +69,41 @@
   --secondary: #F5EBD9;
   --secondary-foreground: #3B2314;
   --muted: #F5EBD9;
-  --muted-foreground: #7A5C42;
+  --muted-foreground: #6B4E36;
   --accent: #E0C9A8;
   --accent-foreground: #3B2314;
   --destructive: #ef4444;
   --border: rgba(59, 35, 20, 0.08);
   --input: rgba(59, 35, 20, 0.12);
   --ring: #D4581A;
+  /* Orange for text. --primary is too light to read on tan, so it is for fills. */
+  --rust: #963608;
+  --track: #D9C4A3;
+  --sidebar: #E0CBA8;
   --radius: 1.0rem;
+
+  --shell: 1400px;
+  --gutter: 32px;
+  /* Right edge of the stripes, 22px left of Contact (or the menu button on
+     phones). Use as a left or width inside Shell or a full-width parent. */
+  --port-inset: 90px;
+  --port: calc(50% + min(50%, var(--shell) / 2) - var(--port-inset));
+}
+@media (min-width: 40rem) {
+  :root {
+    --port-inset: 197px;
+  }
+}
+@media (min-width: 48rem) {
+  :root {
+    --gutter: 56px;
+    --port-inset: 221px;
+  }
+}
+@media (min-width: 64rem) {
+  :root {
+    --port-inset: 173px;
+  }
 }
 
 body {
@@ -77,7 +121,7 @@ body {
 
 /* MapLibre popup styling for the world place-hover card. */
 .place-hover-popup .maplibregl-popup-content {
-  background: #F5EBD9;
+  background: var(--card);
   border-radius: 12px;
   padding: 0;
   box-shadow: 0 4px 16px rgba(59, 35, 20, 0.15);
@@ -85,8 +129,8 @@ body {
   overflow: hidden;
 }
 .place-hover-popup .maplibregl-popup-tip {
-  border-top-color: #F5EBD9;
-  border-bottom-color: #F5EBD9;
+  border-top-color: var(--card);
+  border-bottom-color: var(--card);
 }
 .place-hover-popup .maplibregl-popup-close-button {
   display: none;

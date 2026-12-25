@@ -1,0 +1,30 @@
+# Next copies any .env it finds into .next/standalone. Pass secrets to the
+# container at runtime instead.
+**/.env*
+.envrc
+.direnv
+.git
+.gitignore
+.claude
+.vscode
+.idea
+*.pem
+
+**/node_modules
+.next
+out
+build
+coverage
+result
+*.tsbuildinfo
+*.log
+.DS_Store
+
+# Raw Google Takeout data and script caches
+scripts/.cache
+scripts/.probe-urls.txt
+public/data/world/_raw-*.json
+
+.dockerignore
+Dockerfile
+docker-compose.yml

@@ -20,7 +20,7 @@ export function QuotesSection({ quotes }: QuotesSectionProps) {
             <p className="font-serif text-[16px] font-normal italic leading-relaxed text-foreground">
               &ldquo;{quote.text}&rdquo;
             </p>
-            <p className="mt-1 text-[13px] text-primary">— {quote.author}</p>
+            <p className="mt-1 text-[13px] text-rust">— {quote.author}</p>
           </div>
         ))}
       </div>

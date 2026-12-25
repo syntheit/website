@@ -44,7 +44,7 @@ export function RandomPhotoButton({ photos }: Props) {
       <button
         onClick={open}
         disabled={photos.length === 0}
-        className="cursor-pointer px-5 py-2.5 bg-primary text-white border-[1.5px] border-primary rounded-full text-[13px] font-medium hover:bg-[#b84a15] hover:border-[#b84a15] transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
+        className="cursor-pointer px-5 py-2.5 bg-primary text-white border-[1.5px] border-primary rounded-full text-[13px] font-medium hover:bg-rust hover:border-rust transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
       >
         Random Photo
       </button>
@@ -57,7 +57,7 @@ export function RandomPhotoButton({ photos }: Props) {
       >
         {current && (
           <div className="flex flex-col gap-4">
-            <div className="relative w-full overflow-hidden rounded-xl bg-[rgba(59,35,20,0.06)]">
+            <div className="relative w-full overflow-hidden rounded-xl bg-foreground/6">
               <Image
                 key={current.id}
                 src={current.image_url}
@@ -85,14 +85,14 @@ export function RandomPhotoButton({ photos }: Props) {
                   href={current.pexels_url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-block mt-1 text-[12px] font-mono text-primary hover:underline"
+                  className="inline-block mt-1 text-[12px] font-mono text-rust hover:underline"
                 >
                   View on Pexels →
                 </a>
               </div>
               <button
                 onClick={reroll}
-                className="cursor-pointer shrink-0 px-4 py-2 bg-primary text-white border-[1.5px] border-primary rounded-full text-[13px] font-medium hover:bg-[#b84a15] hover:border-[#b84a15] transition-colors"
+                className="cursor-pointer shrink-0 px-4 py-2 bg-primary text-white border-[1.5px] border-primary rounded-full text-[13px] font-medium hover:bg-rust hover:border-rust transition-colors"
               >
                 Another
               </button>

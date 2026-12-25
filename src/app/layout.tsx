@@ -3,6 +3,7 @@ import "@/styles/globals.css"
 import { Fraunces, DM_Sans, Space_Mono } from "next/font/google";
 import { type Metadata, type Viewport } from "next";
 import { GoogleAnalytics } from "@next/third-parties/google";
+import { SITE_INK } from "@/components/stripes";
 
 const description = "Software engineer, photographer, and entrepreneur living in Buenos Aires";
 
@@ -64,14 +65,24 @@ export const viewport: Viewport = {
   themeColor: "#E8D5B7",
 };
 
+async function Body({ children }: { children: React.ReactNode }) {
+  if (process.env.NODE_ENV === "development") {
+    const { DevBody } = await import("@/versions/dev/body");
+    return <DevBody>{children}</DevBody>;
+  }
+  return (
+    <body className="font-dm-sans" data-ink={SITE_INK}>
+      {children}
+    </body>
+  );
+}
+
 export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en" className={`${fraunces.variable} ${dmSans.variable} ${spaceMono.variable}`}>
-      <body className="font-dm-sans">
-        {children}
-      </body>
+      <Body>{children}</Body>
       <GoogleAnalytics gaId="G-9FKNZK7LRN" />
     </html>
   );

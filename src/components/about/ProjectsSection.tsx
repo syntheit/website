@@ -27,9 +27,9 @@ export function ProjectsSection({ projects }: ProjectsSectionProps) {
         {projects.map((project) => (
           <div
             key={project.title}
-            className="rounded-2xl border-[1.5px] border-[rgba(59,35,20,0.08)] bg-card p-8 transition-all hover:border-primary hover:shadow-[0_12px_32px_rgba(59,35,20,0.1)]"
+            className="rounded-2xl border-[1.5px] border-border bg-card p-8 transition-all hover:border-primary hover:shadow-[0_12px_32px_rgba(59,35,20,0.1)]"
           >
-            <span className="text-[11px] font-semibold uppercase tracking-[1.5px] text-primary">
+            <span className="text-[11px] font-semibold uppercase tracking-[1.5px] text-rust">
               {project.kicker}
             </span>
 
@@ -51,7 +51,7 @@ export function ProjectsSection({ projects }: ProjectsSectionProps) {
                     href={link.href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-[13px] font-medium text-foreground transition-colors hover:text-primary"
+                    className="text-[13px] font-medium text-foreground transition-colors hover:text-rust"
                   >
                     {link.label} →
                   </a>

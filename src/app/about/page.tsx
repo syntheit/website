@@ -1,6 +1,6 @@
-"use client";
-
+import { Footer } from "@/components/ui/footer";
 import { Navbar } from "@/components/ui/navbar";
+import { versioned } from "@/versions";
 import { ABOUT_DATA } from "@/app/metadata/about";
 import {
   HeroSection,
@@ -13,12 +13,12 @@ import {
   QuotesSection,
 } from "@/components/about";
 
-export default function AboutPage() {
+function AboutPage() {
   return (
     <main className="flex min-h-screen flex-col bg-background">
       <Navbar />
 
-      <div className="flex-1 px-4 pb-12 sm:px-8 md:px-12">
+      <div className="flex-1 px-gutter pb-12">
         <div className="mx-auto max-w-4xl space-y-12">
           <HeroSection intro={ABOUT_DATA.hero.intro} />
 
@@ -59,6 +59,10 @@ export default function AboutPage() {
           <StripeDivider />
         </div>
       </div>
+
+      <Footer />
     </main>
   );
 }
+
+export default versioned("about", AboutPage);

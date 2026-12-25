@@ -28,7 +28,7 @@ export function Navbar({ className = "" }: NavbarProps) {
   return (
     <>
       <nav
-        className={`flex items-center justify-between px-8 md:px-14 py-7 relative z-30 ${className}`}
+        className={`mx-auto w-full max-w-shell flex items-center justify-between px-gutter py-7 relative z-30 ${className}`}
       >
         {/* Logo — hidden on homepage where the hero heading serves this role */}
         <Link
@@ -48,8 +48,8 @@ export function Navbar({ className = "" }: NavbarProps) {
                 href={item.href}
                 className={`text-sm font-medium transition-colors ${
                   isActive(item.href)
-                    ? "text-[#D4581A]"
-                    : "text-[#7A5C42] hover:text-[#D4581A]"
+                    ? "text-rust"
+                    : "text-muted-foreground hover:text-rust"
                 }`}
               >
                 {item.label}
@@ -63,14 +63,14 @@ export function Navbar({ className = "" }: NavbarProps) {
           {/* Contact button - desktop */}
           <button
             onClick={() => setIsContactModalOpen(true)}
-            className="hidden sm:block px-[22px] py-2 bg-[#3B2314] text-[#F5EBD9] rounded-full text-[13px] font-semibold hover:bg-[#D4581A] transition-colors cursor-pointer"
+            className="hidden sm:block px-[22px] py-2 bg-foreground text-card rounded-full text-[13px] font-semibold hover:bg-primary transition-colors cursor-pointer"
           >
             Contact
           </button>
 
           {/* Mobile menu button */}
           <button
-            className="lg:hidden p-2 text-foreground hover:text-[#D4581A] transition-colors cursor-pointer"
+            className="lg:hidden p-2 text-foreground hover:text-rust transition-colors cursor-pointer"
             onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
           >
             {isMobileMenuOpen ? (
@@ -84,10 +84,10 @@ export function Navbar({ className = "" }: NavbarProps) {
 
       {/* Mobile menu overlay */}
       {isMobileMenuOpen && (
-        <div className="lg:hidden fixed inset-0 z-40 bg-[#E8D5B7]/95 backdrop-blur-sm animate-in fade-in duration-200">
+        <div className="lg:hidden fixed inset-0 z-40 bg-background/95 backdrop-blur-sm animate-in fade-in duration-200">
           <div className="flex flex-col h-full">
             {/* Mobile header */}
-            <div className="flex items-center justify-between p-4 border-b border-[#3B2314]/10">
+            <div className="flex items-center justify-between p-4 border-b border-foreground/10">
               <Link
                 href="/"
                 className="font-serif text-2xl font-extrabold text-foreground"
@@ -96,7 +96,7 @@ export function Navbar({ className = "" }: NavbarProps) {
                 {title}
               </Link>
               <button
-                className="p-2 text-foreground hover:text-[#D4581A] transition-colors cursor-pointer"
+                className="p-2 text-foreground hover:text-rust transition-colors cursor-pointer"
                 onClick={closeMobileMenu}
               >
                 <X className="h-5 w-5" />
@@ -113,8 +113,8 @@ export function Navbar({ className = "" }: NavbarProps) {
                     href={item.href}
                     className={`flex items-center gap-3 px-4 py-3 rounded-xl text-lg font-medium transition-colors ${
                       isActive(item.href)
-                        ? "text-[#D4581A] bg-[#D4581A]/10"
-                        : "text-foreground hover:text-[#D4581A] hover:bg-foreground/5"
+                        ? "text-rust bg-primary/10"
+                        : "text-foreground hover:text-rust hover:bg-foreground/5"
                     }`}
                     onClick={closeMobileMenu}
                   >
@@ -126,9 +126,9 @@ export function Navbar({ className = "" }: NavbarProps) {
             </div>
 
             {/* Mobile contact button */}
-            <div className="p-4 border-t border-[#3B2314]/10">
+            <div className="p-4 border-t border-foreground/10">
               <button
-                className="w-full py-3 bg-[#3B2314] text-[#F5EBD9] rounded-full text-base font-semibold hover:bg-[#D4581A] transition-colors cursor-pointer"
+                className="w-full py-3 bg-foreground text-card rounded-full text-base font-semibold hover:bg-primary transition-colors cursor-pointer"
                 onClick={() => {
                   setIsContactModalOpen(true);
                   closeMobileMenu();

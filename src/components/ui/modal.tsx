@@ -41,7 +41,7 @@ export function Modal({
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
       {/* Backdrop */}
       <div
-        className="absolute inset-0 bg-[rgba(59,35,20,0.4)] backdrop-blur-[4px] data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0"
+        className="absolute inset-0 bg-foreground/40 backdrop-blur-[4px] data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0"
         data-state={isOpen ? "open" : "closed"}
         onClick={onClose}
       />
@@ -59,10 +59,10 @@ export function Modal({
         {/* Stripe */}
         {stripe && (
           <div className="absolute top-0 left-0 right-0 h-1 flex">
-            <div className="flex-1 bg-[#3B2314]" />
-            <div className="flex-1 bg-[#D4581A]" />
-            <div className="flex-1 bg-[#E8820C]" />
-            <div className="flex-1 bg-[#D4A017]" />
+            <div className="flex-1 bg-ink-brown" />
+            <div className="flex-1 bg-ink-burnt" />
+            <div className="flex-1 bg-ink-orange" />
+            <div className="flex-1 bg-ink-amber" />
           </div>
         )}
 

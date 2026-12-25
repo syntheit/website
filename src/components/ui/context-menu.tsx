@@ -19,7 +19,7 @@ function ContextMenuContent({
     <ContextMenuPortal>
       <ContextMenuPrimitive.Content
         className={cn(
-          "z-50 min-w-[200px] overflow-hidden rounded-lg border-[1.5px] border-[rgba(59,35,20,0.12)] bg-[#F5EBD9] p-1 text-[#3B2314] shadow-[0_8px_24px_rgba(59,35,20,0.18)]",
+          "z-50 min-w-[200px] overflow-hidden rounded-lg border-[1.5px] border-input bg-card p-1 text-foreground shadow-[0_8px_24px_rgba(59,35,20,0.18)]",
           "data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95",
           className,
         )}
@@ -40,7 +40,7 @@ function ContextMenuItem({
     <ContextMenuPrimitive.Item
       className={cn(
         "relative flex cursor-pointer select-none items-center gap-2 rounded px-2 py-1.5 text-[13px] outline-none",
-        "focus:bg-[rgba(212,88,26,0.12)] focus:text-[#D4581A]",
+        "focus:bg-primary/12 focus:text-rust",
         "data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
         destructive && "text-[#B33A1A] focus:bg-[rgba(179,58,26,0.1)] focus:text-[#B33A1A]",
         className,
@@ -56,7 +56,7 @@ function ContextMenuSeparator({
 }: React.ComponentProps<typeof ContextMenuPrimitive.Separator>) {
   return (
     <ContextMenuPrimitive.Separator
-      className={cn("my-1 h-px bg-[rgba(59,35,20,0.1)]", className)}
+      className={cn("my-1 h-px bg-foreground/10", className)}
       {...props}
     />
   );
@@ -71,8 +71,8 @@ function ContextMenuSubTrigger({
     <ContextMenuPrimitive.SubTrigger
       className={cn(
         "relative flex cursor-pointer select-none items-center gap-2 rounded px-2 py-1.5 text-[13px] outline-none",
-        "focus:bg-[rgba(212,88,26,0.12)] focus:text-[#D4581A]",
-        "data-[state=open]:bg-[rgba(212,88,26,0.12)] data-[state=open]:text-[#D4581A]",
+        "focus:bg-primary/12 focus:text-rust",
+        "data-[state=open]:bg-primary/12 data-[state=open]:text-rust",
         className,
       )}
       {...props}
@@ -91,7 +91,7 @@ function ContextMenuSubContent({
     <ContextMenuPortal>
       <ContextMenuPrimitive.SubContent
         className={cn(
-          "z-50 min-w-[180px] overflow-hidden rounded-lg border-[1.5px] border-[rgba(59,35,20,0.12)] bg-[#F5EBD9] p-1 text-[#3B2314] shadow-[0_8px_24px_rgba(59,35,20,0.18)]",
+          "z-50 min-w-[180px] overflow-hidden rounded-lg border-[1.5px] border-input bg-card p-1 text-foreground shadow-[0_8px_24px_rgba(59,35,20,0.18)]",
           "data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95",
           className,
         )}
@@ -108,7 +108,7 @@ function ContextMenuLabel({
   return (
     <ContextMenuPrimitive.Label
       className={cn(
-        "px-2 py-1 text-[10px] uppercase tracking-[1px] text-[#7A5C42] font-semibold",
+        "px-2 py-1 text-[10px] uppercase tracking-[1px] text-muted-foreground font-semibold",
         className,
       )}
       {...props}

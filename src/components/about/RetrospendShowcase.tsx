@@ -55,7 +55,7 @@ export function RetrospendShowcase({
               href={links.app}
               target="_blank"
               rel="noopener noreferrer"
-              className="rounded-full border-[1.5px] border-[#3B2314] bg-[#3B2314] px-5 py-[9px] text-[13px] font-medium text-[#F5EBD9] transition-all hover:bg-transparent hover:text-[#3B2314]"
+              className="rounded-full border-[1.5px] border-foreground bg-foreground px-5 py-[9px] text-[13px] font-medium text-card transition-all hover:bg-transparent hover:text-foreground"
             >
               View App
             </a>
@@ -63,7 +63,7 @@ export function RetrospendShowcase({
               href={links.github}
               target="_blank"
               rel="noopener noreferrer"
-              className="rounded-full border-[1.5px] border-[#3B2314] px-5 py-[9px] text-[13px] font-medium text-[#3B2314] transition-all hover:bg-[#3B2314] hover:text-[#F5EBD9]"
+              className="rounded-full border-[1.5px] border-foreground px-5 py-[9px] text-[13px] font-medium text-foreground transition-all hover:bg-foreground hover:text-card"
             >
               GitHub
             </a>
@@ -73,7 +73,7 @@ export function RetrospendShowcase({
         {/* Right: screenshot placeholder (dev-only) */}
         {showScreenshotPlaceholder && (
           <div className="flex items-start justify-center">
-            <div className="flex h-[300px] w-full items-center justify-center rounded-2xl border-[1.5px] border-[rgba(59,35,20,0.08)] bg-card">
+            <div className="flex h-[300px] w-full items-center justify-center rounded-2xl border-[1.5px] border-border bg-card">
               <p className="text-[14px] italic text-muted-foreground">
                 Screenshots coming soon
               </p>

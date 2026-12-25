@@ -25,7 +25,7 @@ export function Segmented<T extends string>({
 }: Props<T>) {
   return (
     <div
-      className={`inline-flex rounded-full border-[1.5px] border-[rgba(59,35,20,0.1)] bg-white/40 overflow-hidden ${className ?? ""}`}
+      className={`inline-flex rounded-full border-[1.5px] border-foreground/10 bg-white/40 overflow-hidden ${className ?? ""}`}
     >
       {options.map((o) => (
         <button
@@ -33,8 +33,8 @@ export function Segmented<T extends string>({
           onClick={() => onChange(o.value)}
           className={`px-3 py-[5px] text-[11px] font-medium cursor-pointer transition-colors ${
             value === o.value
-              ? "bg-[#3B2314] text-[#F5EBD9]"
-              : "text-[#7A5C42] hover:text-[#D4581A]"
+              ? "bg-foreground text-card"
+              : "text-muted-foreground hover:text-rust"
           }`}
         >
           {o.label}

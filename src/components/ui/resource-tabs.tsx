@@ -22,10 +22,10 @@ export function ResourceTabs({ activeTab, onTabChange, tabsWithCounts }: Resourc
           <button
             key={tab.id}
             onClick={() => onTabChange(tab.id)}
-            className={`cursor-pointer rounded-full px-[18px] py-[8px] text-[13px] font-medium transition-all border-[1.5px] border-[#3B2314] ${
+            className={`cursor-pointer rounded-full px-[18px] py-[8px] text-[13px] font-medium transition-all border-[1.5px] border-foreground ${
               isActive
-                ? "bg-[#3B2314] text-[#F5EBD9]"
-                : "bg-transparent text-[#7A5C42] hover:bg-[#3B2314] hover:text-[#F5EBD9]"
+                ? "bg-foreground text-card"
+                : "bg-transparent text-muted-foreground hover:bg-foreground hover:text-card"
             }`}
           >
             {tab.name} ({tab.count})

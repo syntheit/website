@@ -1,4 +1,7 @@
+import { Footer } from "@/components/ui/footer";
 import { Navbar } from "@/components/ui/navbar";
+import { Shell } from "@/components/ui/shell";
+import { versioned } from "@/versions";
 
 const languages = [
   {
@@ -83,7 +86,13 @@ const roadmap = [
   { year: "By 40", title: "15 languages, 10 families", desc: "The long game." },
 ];
 
-const STRIPE_COLORS = ["#3B2314", "#D4581A", "#E8941A", "#E8C95A", "#F5EBD9"];
+const STRIPE_COLORS = [
+  "var(--ink-brown)",
+  "var(--ink-burnt)",
+  "var(--ink-orange)",
+  "var(--ink-amber)",
+  "var(--card)",
+];
 
 function StripeDivider({ reversed = false }: { reversed?: boolean }) {
   const colors = reversed ? [...STRIPE_COLORS].reverse() : STRIPE_COLORS;
@@ -107,9 +116,9 @@ function Gauge({ filled, isNative }: { filled: number; isNative: boolean }) {
             background:
               i < filled
                 ? isNative
-                  ? "#3B2314"
-                  : "#D4581A"
-                : "#D9C4A3",
+                  ? "var(--ink-brown)"
+                  : "var(--ink-burnt)"
+                : "var(--track)",
           }}
         />
       ))}
@@ -117,25 +126,25 @@ function Gauge({ filled, isNative }: { filled: number; isNative: boolean }) {
   );
 }
 
-export default function LanguagesPage() {
+function LanguagesPage() {
   return (
     <main className="min-h-screen bg-background overflow-x-hidden">
-      <div className="max-w-[1400px] mx-auto">
+      <Shell>
       <Navbar />
 
       {/* Page Header */}
       <div className="text-center px-8 pt-16 pb-14">
         <h1 className="font-serif text-[52px] font-black leading-[1.1] mb-4">
-          Language <span className="text-[#D4581A] italic">Journey</span>
+          Language <span className="text-rust italic">Journey</span>
         </h1>
-        <p className="text-[16px] text-[#7A5C42] leading-[1.7] max-w-[520px] mx-auto">
+        <p className="text-[16px] text-muted-foreground leading-[1.7] max-w-[520px] mx-auto">
           6 languages and counting. Every language tied to real people, real
           places, and real experiences.
         </p>
       </div>
 
       {/* Language Data Table */}
-      <div className="px-8 md:px-14 pb-16">
+      <div className="px-gutter pb-16">
         {/* Desktop table */}
         <div className="hidden lg:block">
           <table className="w-full border-collapse">
@@ -145,7 +154,7 @@ export default function LanguagesPage() {
                   (h, i) => (
                     <th
                       key={i}
-                      className="text-[11px] uppercase tracking-[1.5px] text-[#D4581A] font-semibold text-left px-4 py-3.5 border-b-2 border-[#3B2314]"
+                      className="text-[11px] uppercase tracking-[1.5px] text-rust font-semibold text-left px-4 py-3.5 border-b-2 border-foreground"
                     >
                       {h}
                     </th>
@@ -157,7 +166,7 @@ export default function LanguagesPage() {
               {languages.map((lang, idx) => (
                 <tr
                   key={lang.name}
-                  className="transition-colors hover:bg-[rgba(245,235,217,0.5)]"
+                  className="transition-colors hover:bg-card/50"
                   style={{
                     borderBottom:
                       idx < languages.length - 1
@@ -169,7 +178,7 @@ export default function LanguagesPage() {
                     <div className="font-serif text-[18px] font-bold">
                       {lang.name}
                     </div>
-                    <div className="text-[13px] text-[#7A5C42] mt-0.5">
+                    <div className="text-[13px] text-muted-foreground mt-0.5">
                       {lang.native}
                     </div>
                   </td>
@@ -177,8 +186,8 @@ export default function LanguagesPage() {
                     <span
                       className={`font-mono text-[12px] font-bold px-2.5 py-1 tracking-[1px] inline-block ${
                         lang.isNative
-                          ? "bg-[#D4581A] text-white"
-                          : "bg-[rgba(59,35,20,0.08)] text-[#3B2314]"
+                          ? "bg-primary text-white"
+                          : "bg-foreground/8 text-foreground"
                       }`}
                     >
                       {lang.level}
@@ -187,16 +196,16 @@ export default function LanguagesPage() {
                   <td className="px-4 pt-7 pb-6 align-top min-w-[180px]">
                     <Gauge filled={lang.filled} isNative={lang.isNative} />
                   </td>
-                  <td className="px-4 py-6 align-top text-[14px] text-[#7A5C42] leading-[1.6] max-w-[360px]">
+                  <td className="px-4 py-6 align-top text-[14px] text-muted-foreground leading-[1.6] max-w-[360px]">
                     {lang.blurb}
                   </td>
                   <td className="px-4 py-6 align-top min-w-[130px]">
                     {lang.goal && (
                       <>
-                        <span className="text-[11px] uppercase tracking-[1px] text-[#D4581A] font-semibold block mb-0.5">
+                        <span className="text-[11px] uppercase tracking-[1px] text-rust font-semibold block mb-0.5">
                           2026
                         </span>
-                        <span className="text-[13px] text-[#3B2314]">
+                        <span className="text-[13px] text-foreground">
                           {lang.goal}
                         </span>
                       </>
@@ -226,15 +235,15 @@ export default function LanguagesPage() {
                   <div className="font-serif text-[18px] font-bold">
                     {lang.name}
                   </div>
-                  <div className="text-[13px] text-[#7A5C42]">
+                  <div className="text-[13px] text-muted-foreground">
                     {lang.native}
                   </div>
                 </div>
                 <span
                   className={`font-mono text-[12px] font-bold px-2.5 py-1 tracking-[1px] shrink-0 ${
                     lang.isNative
-                      ? "bg-[#D4581A] text-white"
-                      : "bg-[rgba(59,35,20,0.08)] text-[#3B2314]"
+                      ? "bg-primary text-white"
+                      : "bg-foreground/8 text-foreground"
                   }`}
                 >
                   {lang.level}
@@ -243,15 +252,15 @@ export default function LanguagesPage() {
               <div className="mb-3">
                 <Gauge filled={lang.filled} isNative={lang.isNative} />
               </div>
-              <p className="text-[14px] text-[#7A5C42] leading-[1.6]">
+              <p className="text-[14px] text-muted-foreground leading-[1.6]">
                 {lang.blurb}
               </p>
               {lang.goal && (
                 <div className="mt-3">
-                  <span className="text-[11px] uppercase tracking-[1px] text-[#D4581A] font-semibold mr-2">
+                  <span className="text-[11px] uppercase tracking-[1px] text-rust font-semibold mr-2">
                     2026
                   </span>
-                  <span className="text-[13px] text-[#3B2314]">
+                  <span className="text-[13px] text-foreground">
                     {lang.goal}
                   </span>
                 </div>
@@ -265,11 +274,11 @@ export default function LanguagesPage() {
       <StripeDivider />
 
       {/* My Approach */}
-      <section className="px-8 md:px-14 py-16">
+      <section className="px-gutter py-16">
         <h2 className="font-serif text-[32px] font-extrabold mb-8 tracking-tight">
           My Approach
         </h2>
-        <div className="space-y-5 text-[#7A5C42] text-[15px] leading-[1.75] max-w-[680px]">
+        <div className="space-y-5 text-muted-foreground text-[15px] leading-[1.75] max-w-[680px]">
           <p>
             I don&apos;t study languages, I live them. Every language I speak
             is tied to a place, a group of people, a set of experiences. I
@@ -303,7 +312,7 @@ export default function LanguagesPage() {
       <StripeDivider reversed />
 
       {/* Roadmap */}
-      <section className="px-8 md:px-14 py-16">
+      <section className="px-gutter py-16">
         <h2 className="font-serif text-[32px] font-extrabold mb-8 tracking-tight">
           Roadmap
         </h2>
@@ -311,28 +320,28 @@ export default function LanguagesPage() {
           {roadmap.map((item, idx) => (
             <div key={idx} className="flex gap-6 relative pb-9 last:pb-0">
               {/* Year label */}
-              <div className="font-serif text-[20px] font-extrabold text-[#D4581A] min-w-[120px] pt-0.5 text-right hidden md:block">
+              <div className="font-serif text-[20px] font-extrabold text-rust min-w-[120px] pt-0.5 text-right hidden md:block">
                 {item.year}
               </div>
 
               {/* Track */}
               <div className="relative w-5 flex flex-col items-center">
-                <div className="w-3 h-3 rounded-full bg-[#D4581A] shrink-0 mt-[6px] z-[1]" />
+                <div className="w-3 h-3 rounded-full bg-primary shrink-0 mt-[6px] z-[1]" />
                 {idx < roadmap.length - 1 && (
-                  <div className="w-[3px] bg-[#D9C4A3] flex-1 mt-1" />
+                  <div className="w-[3px] bg-track flex-1 mt-1" />
                 )}
               </div>
 
               {/* Content */}
               <div className="pt-0.5 flex-1">
                 {/* Year label on mobile */}
-                <div className="md:hidden font-serif text-[16px] font-extrabold text-[#D4581A] mb-1">
+                <div className="md:hidden font-serif text-[16px] font-extrabold text-rust mb-1">
                   {item.year}
                 </div>
                 <div className="font-serif text-[16px] font-bold mb-1">
                   {item.title}
                 </div>
-                <div className="text-[14px] text-[#7A5C42] leading-[1.6]">
+                <div className="text-[14px] text-muted-foreground leading-[1.6]">
                   {item.desc}
                 </div>
               </div>
@@ -344,42 +353,10 @@ export default function LanguagesPage() {
       {/* Final Stripe Divider */}
       <StripeDivider />
 
-      {/* Footer */}
-      <footer className="px-8 md:px-14 pt-12 pb-10 flex justify-between items-end">
-        <div>
-          <div className="font-serif text-lg font-extrabold text-[#3B2314]">
-            Daniel Miller
-          </div>
-          <div className="text-[13px] text-[#7A5C42] mt-[6px]">
-            Buenos Aires, Argentina
-          </div>
-        </div>
-        <div className="flex gap-5">
-          <a
-            href="https://www.linkedin.com/in/daniel-m-miller"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-[13px] text-[#7A5C42] hover:text-[#D4581A] transition-colors"
-          >
-            LinkedIn
-          </a>
-          <a
-            href="https://github.com/syntheit"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-[13px] text-[#7A5C42] hover:text-[#D4581A] transition-colors"
-          >
-            GitHub
-          </a>
-          <a
-            href="mailto:daniel@matv.io"
-            className="text-[13px] text-[#7A5C42] hover:text-[#D4581A] transition-colors"
-          >
-            Email
-          </a>
-        </div>
-      </footer>
-      </div>
+      <Footer />
+      </Shell>
     </main>
   );
 }
+
+export default versioned("languages", LanguagesPage);

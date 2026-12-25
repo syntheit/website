@@ -39,7 +39,7 @@ export function RandomResourceSelector({ allResources }: RandomResourceSelectorP
       <button
         onClick={rollRandomResource}
         disabled={isRolling}
-        className="cursor-pointer shrink-0 bg-[#D4581A] text-white rounded-full px-6 py-3 text-[13px] font-semibold hover:bg-[#b84915] transition-colors disabled:opacity-70 disabled:cursor-not-allowed whitespace-nowrap sm:w-auto w-full"
+        className="cursor-pointer shrink-0 bg-primary text-white rounded-full px-6 py-3 text-[13px] font-semibold hover:bg-rust transition-colors disabled:opacity-70 disabled:cursor-not-allowed whitespace-nowrap sm:w-auto w-full"
       >
         {isRolling
           ? "Rolling..."

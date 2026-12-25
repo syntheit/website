@@ -35,7 +35,7 @@ export function ContactModal({ isOpen, onClose }: ContactModalProps) {
             key={item.label}
             className={`flex items-center justify-between py-4 ${
               i < contactItems.length - 1
-                ? "border-b border-[rgba(59,35,20,0.08)]"
+                ? "border-b border-border"
                 : ""
             }`}
           >
@@ -47,7 +47,7 @@ export function ContactModal({ isOpen, onClose }: ContactModalProps) {
             </div>
             <button
               onClick={() => handleCopy(item.value, item.label)}
-              className="text-[13px] text-primary hover:text-primary/80 transition-colors cursor-pointer"
+              className="text-[13px] text-rust hover:text-foreground transition-colors cursor-pointer"
               aria-label={`Copy ${item.label}`}
             >
               {copiedItem === item.label ? "Copied!" : "Copy"}

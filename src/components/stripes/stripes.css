@@ -1,0 +1,83 @@
+/* Full-strength inks. Use --stripe-* for anything the full/faded switch should
+   reach, --ink-* for a colour that always prints at full strength. */
+:root {
+  --ink-brown: #3B2314;
+  --ink-burnt: #D4581A;
+  --ink-orange: #E8941A;
+  --ink-amber: #E8C95A;
+}
+
+/* Faded is mixed into the background, not made transparent, so overlapping
+   stripes show no seams. */
+:root,
+[data-ink] {
+  --ink-mix: 28%;
+  --stripe-brown: color-mix(in srgb, var(--ink-brown) var(--ink-mix), var(--background));
+  --stripe-burnt: color-mix(in srgb, var(--ink-burnt) var(--ink-mix), var(--background));
+  --stripe-orange: color-mix(in srgb, var(--ink-orange) var(--ink-mix), var(--background));
+  --stripe-amber: color-mix(in srgb, var(--ink-amber) var(--ink-mix), var(--background));
+}
+[data-ink="full"] {
+  --ink-mix: 100%;
+}
+
+/* Sizes mirror SIZES in tokens.ts. --band is the width of all four stripes,
+   --bend the outer radius of a corner. */
+:root,
+[data-stripe] {
+  --pitch: 10px;
+  --stroke: 7px;
+  --band: calc(3 * var(--pitch) + var(--stroke));
+  --bend: calc(6 * var(--pitch) + var(--stroke) / 2);
+}
+@media (min-width: 48rem) {
+  :root,
+  [data-stripe="auto"] {
+    --pitch: 20px;
+    --stroke: 14px;
+  }
+}
+[data-stripe="s"] {
+  --pitch: 10px;
+  --stroke: 7px;
+}
+[data-stripe="m"] {
+  --pitch: 20px;
+  --stroke: 14px;
+}
+[data-stripe="l"] {
+  --pitch: 44px;
+  --stroke: 31px;
+}
+
+.bend {
+  min-width: var(--bend);
+  min-height: var(--bend);
+}
+.bend > span {
+  --inset: calc(var(--lane) * var(--pitch));
+  --radius: calc(var(--bend) - var(--inset));
+  position: absolute;
+  inset: 0;
+  border: 0 solid;
+}
+.bend[data-corner="tl"] > span {
+  inset: var(--inset) 0 0 var(--inset);
+  border-width: var(--stroke) 0 0 var(--stroke);
+  border-top-left-radius: var(--radius);
+}
+.bend[data-corner="tr"] > span {
+  inset: var(--inset) var(--inset) 0 0;
+  border-width: var(--stroke) var(--stroke) 0 0;
+  border-top-right-radius: var(--radius);
+}
+.bend[data-corner="bl"] > span {
+  inset: 0 0 var(--inset) var(--inset);
+  border-width: 0 0 var(--stroke) var(--stroke);
+  border-bottom-left-radius: var(--radius);
+}
+.bend[data-corner="br"] > span {
+  inset: 0 var(--inset) var(--inset) 0;
+  border-width: 0 var(--stroke) var(--stroke) 0;
+  border-bottom-right-radius: var(--radius);
+}

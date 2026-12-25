@@ -113,7 +113,7 @@ export function Picker(props: PickerProps) {
           type="button"
           aria-expanded={open}
           className={cn(
-            "flex items-center gap-1.5 pl-3 pr-2 py-[6px] bg-white/60 border-[1.5px] border-[rgba(59,35,20,0.1)] rounded-full text-[12px] text-[#3B2314] font-medium font-sans cursor-pointer hover:border-[#D4581A] transition-colors outline-none focus-visible:border-[#D4581A] max-w-[260px]",
+            "flex items-center gap-1.5 pl-3 pr-2 py-[6px] bg-white/60 border-[1.5px] border-foreground/10 rounded-full text-[12px] text-foreground font-medium font-sans cursor-pointer hover:border-primary transition-colors outline-none focus-visible:border-primary max-w-[260px]",
             props.className,
           )}
         >
@@ -125,16 +125,16 @@ export function Picker(props: PickerProps) {
         align={props.align ?? "start"}
         sideOffset={6}
         style={{ width: props.contentWidth ?? 240 }}
-        className="p-0 bg-[#F5EBD9] border-[1.5px] border-[rgba(59,35,20,0.12)] rounded-xl shadow-[0_8px_24px_rgba(59,35,20,0.12)]"
+        className="p-0 bg-card border-[1.5px] border-input rounded-xl shadow-[0_8px_24px_rgba(59,35,20,0.12)]"
       >
         {props.searchable && (
-          <div className="p-2 border-b border-[rgba(59,35,20,0.08)]">
+          <div className="p-2 border-b border-border">
             <Input
               ref={inputRef}
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search…"
-              className="h-8 bg-white/70 border-[rgba(59,35,20,0.08)] text-[12px] placeholder:text-[#7A5C42] focus-visible:border-[#D4581A] focus-visible:ring-0"
+              className="h-8 bg-white/70 border-border text-[12px] placeholder:text-muted-foreground focus-visible:border-primary focus-visible:ring-0"
             />
           </div>
         )}
@@ -153,7 +153,7 @@ export function Picker(props: PickerProps) {
             <PickerItem label="Clear all" selected={false} onClick={selectClear} />
           )}
           {filtered.length === 0 ? (
-            <div className="px-3 py-4 text-center text-[12px] text-[#7A5C42] italic">
+            <div className="px-3 py-4 text-center text-[12px] text-muted-foreground italic">
               No matches.
             </div>
           ) : (
@@ -184,7 +184,7 @@ function renderSingleTrigger(props: SingleProps): React.ReactNode {
 function renderMultiTrigger(props: MultiProps): React.ReactNode {
   if (props.value.length === 0) {
     return (
-      <span className="truncate text-[#7A5C42]">
+      <span className="truncate text-muted-foreground">
         {props.emptyLabel ?? props.placeholder}
       </span>
     );
@@ -196,7 +196,7 @@ function renderMultiTrigger(props: MultiProps): React.ReactNode {
   return (
     <span className="truncate">
       {props.placeholder}{" "}
-      <span className="text-[10px] font-mono text-[#7A5C42]">
+      <span className="text-[10px] font-mono text-muted-foreground">
         ({props.value.length})
       </span>
     </span>
@@ -221,14 +221,14 @@ function PickerItem({
       className={cn(
         "w-full flex items-center gap-2 px-3 py-[7px] text-left text-[12px] cursor-pointer transition-colors",
         selected
-          ? "bg-[rgba(212,88,26,0.1)] text-[#D4581A] font-semibold"
-          : "text-[#3B2314] hover:bg-[rgba(59,35,20,0.04)] hover:text-[#D4581A]",
+          ? "bg-primary/10 text-rust font-semibold"
+          : "text-foreground hover:bg-foreground/4 hover:text-rust",
       )}
     >
       <Check className={cn("h-3 w-3", selected ? "opacity-100" : "opacity-0")} />
       <span className="flex-1 truncate">{label}</span>
       {count != null && (
-        <span className="text-[10px] font-mono text-[#7A5C42] shrink-0">{count}</span>
+        <span className="text-[10px] font-mono text-muted-foreground shrink-0">{count}</span>
       )}
     </button>
   );

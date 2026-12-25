@@ -42,7 +42,7 @@ export function ResourceCard({
 
   return (
     <div
-      className={`group bg-[#F5EBD9] rounded-2xl border-[1.5px] border-[rgba(59,35,20,0.08)] hover:-translate-y-1 hover:shadow-[0_12px_32px_rgba(59,35,20,0.1)] hover:border-[#D4581A] transition-all ${className}`}
+      className={`group bg-card rounded-2xl border-[1.5px] border-border hover:-translate-y-1 hover:shadow-[0_12px_32px_rgba(59,35,20,0.1)] hover:border-primary transition-all ${className}`}
     >
       <div className="flex h-full flex-col p-7">
         {/* Title */}
@@ -51,7 +51,7 @@ export function ResourceCard({
         </h3>
 
         {/* Description */}
-        <p className="text-[13px] text-[#7A5C42] leading-[1.6]">
+        <p className="text-[13px] text-muted-foreground leading-[1.6]">
           {resource.description}
         </p>
 
@@ -60,7 +60,7 @@ export function ResourceCard({
         (resource.topics?.length ?? 0) > 0 ? (
           <div className="mt-3 flex flex-wrap items-center gap-[6px]">
             {resource.category && (
-              <span className="inline-block text-[11px] uppercase tracking-[1.5px] text-[#D4581A] font-semibold px-2 py-[3px] bg-[rgba(212,88,26,0.08)] rounded">
+              <span className="inline-block text-[11px] uppercase tracking-[1.5px] text-rust font-semibold px-2 py-[3px] bg-primary/8 rounded">
                 {resource.category}
               </span>
             )}
@@ -72,14 +72,14 @@ export function ResourceCard({
                     e.stopPropagation();
                     onTopicClick(t);
                   }}
-                  className="cursor-pointer text-[10px] text-[#7A5C42] bg-[rgba(59,35,20,0.06)] hover:bg-[rgba(212,88,26,0.15)] hover:text-[#D4581A] px-[7px] py-[2px] rounded-full font-mono transition-colors"
+                  className="cursor-pointer text-[10px] text-muted-foreground bg-foreground/6 hover:bg-primary/15 hover:text-rust px-[7px] py-[2px] rounded-full font-mono transition-colors"
                 >
                   {t}
                 </button>
               ) : (
                 <span
                   key={t}
-                  className="text-[10px] text-[#7A5C42] bg-[rgba(59,35,20,0.06)] px-[7px] py-[2px] rounded-full font-mono"
+                  className="text-[10px] text-muted-foreground bg-foreground/6 px-[7px] py-[2px] rounded-full font-mono"
                 >
                   {t}
                 </span>
@@ -92,19 +92,19 @@ export function ResourceCard({
         <div className="flex-1" />
 
         {/* URL bar */}
-        <div className="mt-4 pt-3 border-t border-[rgba(59,35,20,0.08)] flex items-center justify-between gap-2">
+        <div className="mt-4 pt-3 border-t border-border flex items-center justify-between gap-2">
           <a
             href={resource.url}
             target="_blank"
             rel="noopener noreferrer"
-            className="truncate text-[12px] text-[#7A5C42] hover:text-[#D4581A] transition-colors"
+            className="truncate text-[12px] text-muted-foreground hover:text-rust transition-colors"
           >
             {getDisplayUrl(resource.url)}
           </a>
           <div className="flex items-center gap-1 shrink-0">
             <button
               onClick={() => copyToClipboard(resource.url)}
-              className="cursor-pointer p-1 text-[#7A5C42] hover:text-[#D4581A] transition-colors rounded"
+              className="cursor-pointer p-1 text-muted-foreground hover:text-rust transition-colors rounded"
             >
               {copied ? (
                 <Check className="h-3.5 w-3.5 text-green-600" />
@@ -116,7 +116,7 @@ export function ResourceCard({
               href={resource.url}
               target="_blank"
               rel="noopener noreferrer"
-              className="p-1 text-[#7A5C42] hover:text-[#D4581A] transition-colors"
+              className="p-1 text-muted-foreground hover:text-rust transition-colors"
             >
               <ExternalLink className="h-3.5 w-3.5" />
             </a>
