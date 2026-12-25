@@ -1,32 +1,36 @@
 "use client";
 
 import { X } from "lucide-react";
-import { useRef, type CSSProperties } from "react";
-import { SmartLink } from "@/components/ui/smart-link";
-
+import {
+  Suspense,
+  useEffect,
+  useRef,
+  useState,
+  type ComponentProps,
+  type CSSProperties,
+  type Ref,
+} from "react";
 import { resources } from "@/content/resources";
 import { contact } from "@/content/site";
 import { cn } from "@/lib/utils";
-import { FIELDS, LG_FIELDS, PHONE_FIELDS } from "./fields";
-import { useCopy } from "./use-copy";
+import { FIELDS } from "./fields";
+import { Die } from "./resources-die";
 import {
   ALL,
   CATEGORIES,
-  PHONE_ROWS,
+  UrlListener,
   categoryOf,
   topicName,
   useLinks,
   type Category,
   type Link,
-} from "./use-links";
+} from "./resources-links";
+import { Roll } from "./resources-roll";
+import { TodaysPicks } from "./resources-today";
+import { PhoneWall, Wall } from "./resources-wall";
 import { h2 } from "./text-styles";
-
-const fieldOf = ({ color, phoneColor }: Category) =>
-  cn(LG_FIELDS[color], PHONE_FIELDS[phoneColor]);
-
-const TOTAL = CATEGORIES.reduce((sum, { count }) => sum + count, 0);
-const TEXT_BUTTON =
-  "min-h-11 cursor-pointer underline decoration-1 underline-offset-4 hover:decoration-2";
+import { useCopy } from "./use-copy";
+import "./resources.css";
 
 /** Wikipedia's domain says nothing the category doesn't. */
 function site({ url, category }: Link) {
@@ -78,7 +82,7 @@ function Topics({
   onTopic: (topic: string) => void;
   className?: string;
 }) {
-  const name = onCategory ? (categoryOf(link.category)?.name ?? "") : "";
+  const name = onCategory ? categoryOf(link.category).name : "";
   const lettersUpTo = (i: number) =>
     link.topics
       .slice(0, i + 1)
@@ -131,136 +135,163 @@ function Title({ link, className }: { link: Link; className: string }) {
   );
 }
 
-function Slab({
+/**
+ * What's in the list, on the colour of its category, and how to get out. On
+ * phones it's one line that stays under the search.
+ */
+function Face({
   category,
-  chosen,
-  onClick,
+  query,
+  count,
+  headingRef,
+  onClearQuery,
+  onReset,
+  className,
+  ...props
 }: {
   category: Category;
-  chosen: boolean;
-  onClick: () => void;
-}) {
-  const { name, count, color } = category;
+  query: string;
+  count: number;
+  headingRef?: Ref<HTMLHeadingElement>;
+  onClearQuery?: () => void;
+  onReset?: () => void;
+} & ComponentProps<"div">) {
+  const isAll = category === ALL;
+  return (
+    <div
+      className={cn(
+        FIELDS[category.color],
+        "px-gutter flex min-h-12 items-center justify-between gap-x-3 [grid-area:1/1] lg:block lg:px-10 lg:pt-14 lg:pb-4",
+        className,
+      )}
+      {...props}
+    >
+      <div className="flex min-w-0 items-baseline gap-x-2.5 lg:gap-x-4">
+        <h2
+          ref={headingRef}
+          tabIndex={-1}
+          data-focus-start
+          className={cn(
+            "min-w-0 font-serif text-[1.375rem] leading-[1.2] font-black tracking-tight max-lg:truncate max-[23rem]:text-[1.25rem]",
+            isAll
+              ? "[overflow-wrap:anywhere] lg:text-[3.25rem]"
+              : "shrink-0 lg:text-[5rem] lg:leading-none",
+          )}
+        >
+          {isAll ? quoted(query) : category.name}
+        </h2>
+        <p
+          role="status"
+          className={cn(
+            "flex gap-x-1.5 lg:text-[1.1875rem]",
+            isAll ? "shrink-0" : "min-w-0",
+          )}
+        >
+          <span className="shrink-0">{count}</span>
+          {!isAll && query && (
+            <span className="max-lg:truncate">{quoted(query)}</span>
+          )}
+        </p>
+      </div>
+      <div className="flex shrink-0 gap-x-7 lg:mt-4">
+        {query && (
+          // Phones have the one in the search, just above.
+          <ClearButton
+            onClick={onClearQuery}
+            className={isAll ? undefined : "max-lg:hidden"}
+          >
+            {resources.clearSearch}
+          </ClearButton>
+        )}
+        {!isAll && (
+          <ClearButton onClick={onReset}>
+            {resources.showAll} {ALL.count}
+          </ClearButton>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function ClearButton({
+  className,
+  children,
+  ...props
+}: ComponentProps<"button">) {
   return (
     <button
       type="button"
-      aria-pressed={chosen}
-      data-title={count > 300 || undefined}
-      onClick={onClick}
-      style={{ "--count": count } as CSSProperties}
       className={cn(
-        LG_FIELDS[color],
-        "slab group flex max-w-full cursor-pointer items-baseline gap-x-2.5 gap-y-4 text-left font-serif outline-offset-[-5px]!",
-        count > 300
-          ? "flex-wrap pt-3.5 text-[min(2.75rem,11.5vw)] leading-none font-black tracking-tight lg:max-xl:text-[2.25rem]"
-          : count > 100
-            ? "pt-2.5 pb-2 text-[min(1.625rem,9vw)] leading-none font-extrabold tracking-tight lg:text-[1.75rem]"
-            : "text-[1.125rem] leading-[2.75rem] font-bold lg:leading-[max(32px,1lh)]",
+        "flex min-h-11 cursor-pointer items-center gap-1.5 font-medium underline decoration-1 underline-offset-4 hover:decoration-2",
+        className,
       )}
+      {...props}
     >
-      <span
-        className={cn(
-          "min-w-0 [overflow-wrap:break-word] decoration-2 underline-offset-4 group-hover:underline",
-          count > 300 && "[overflow-wrap:anywhere]",
-          chosen && "underline",
-        )}
-      >
-        {name}
-      </span>
-      <span className="font-sans text-[0.9375rem] font-normal tracking-normal">
-        {count}
-      </span>
+      <X aria-hidden className="size-4" />
+      <span>{children}</span>
     </button>
   );
 }
 
-interface WallProps {
-  chosen: string;
-  onChoose: (id: string) => void;
-}
-
-/**
- * Every category as a field whose height is how many links it holds, about a
- * pixel each, with a floor so that the small ones can be read and clicked.
- */
-function Wall({ chosen, onChoose }: WallProps) {
-  return (
-    <div
-      data-field
-      className="wall sticky top-0 flex h-[min(100svh,960px)] rounded-br-(--bend)"
-    >
-      {CATEGORIES.map((category) => (
-        <Slab
-          key={category.id}
-          category={category}
-          chosen={chosen === category.id}
-          onClick={() => onChoose(category.id)}
-        />
-      ))}
-    </div>
-  );
-}
-
-/** The same in half a phone screen: one field a row, two categories in most. */
-function PhoneWall({ chosen, onChoose }: WallProps) {
-  return (
-    <div data-field className="overflow-hidden rounded-br-(--bend) lg:hidden">
-      {PHONE_ROWS.map((row) => (
-        <div
-          key={row[0]?.id}
-          className={cn("flex flex-wrap", FIELDS[row[0]!.phoneColor])}
-        >
-          {row.map((category) => (
-            <Slab
-              key={category.id}
-              category={category}
-              chosen={chosen === category.id}
-              onClick={() => onChoose(category.id)}
-            />
-          ))}
-        </div>
-      ))}
-    </div>
-  );
-}
+const quoted = (query: string) => `“${query}”`;
 
 export function ResourcesIndex() {
   const {
     category,
+    before,
     query,
+    text,
     pick,
     count,
     links,
     more,
+    readUrl,
     setQuery,
     choose,
     searchTopic,
+    reset,
     showMore,
     pickRandom,
+    clearPick,
   } = useLinks();
   const { copied, copy } = useCopy();
   const top = useRef<HTMLDivElement>(null);
+  const input = useRef<HTMLInputElement>(null);
+  const dieButton = useRef<HTMLButtonElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
 
-  const current = categoryOf(category);
-  const pickCategory = pick && categoryOf(pick.category);
-  const browsing = !current && query.trim() === "";
+  const isStart = category === ALL && query === "";
 
-  /** Whatever was asked for shows up at the top of the list. */
-  const toTop = (focus = true) => {
-    if ((top.current?.getBoundingClientRect().top ?? 0) !== 0) {
+  /** Down the wall or up it. */
+  const direction = before
+    ? Math.sign(CATEGORIES.indexOf(category) - CATEGORIES.indexOf(before))
+    : 0;
+
+  /** If the list was scrolled past its start, goes back there. */
+  const toTop = () => {
+    if ((top.current?.getBoundingClientRect().top ?? 0) < 0) {
       top.current?.scrollIntoView();
     }
-    if (focus) heading.current?.focus({ preventScroll: true });
   };
-  const onChoose = (id: string) => {
-    choose(id);
+  const onWall = (id: string) => {
+    if (id === ALL.id) reset();
+    else choose(id === category.id ? ALL.id : id);
     toTop();
   };
-  const onTopic = (topic: string) => {
-    searchTopic(topic);
+
+  // What was clicked in the list is gone, so reading goes on at the title.
+  const focusHeading = useRef(false);
+  useEffect(() => {
+    if (!focusHeading.current) return;
+    focusHeading.current = false;
+    heading.current?.focus({ preventScroll: true });
+  });
+  const fromList = (change: () => void) => {
+    focusHeading.current = true;
+    change();
     toTop();
   };
+  const onTopic = (topic: string) => fromList(() => searchTopic(topic));
 
   return (
     <div
@@ -268,39 +299,47 @@ export function ResourcesIndex() {
       // Keep a random pick in view instead of the wall it pushes down.
       className="[overflow-anchor:none] lg:grid lg:grid-cols-[calc(var(--gutter)+250px)_minmax(0,1fr)] lg:gap-x-(--seam) xl:grid-cols-[calc(var(--gutter)+300px)_minmax(0,1fr)]"
     >
+      <Suspense fallback={null}>
+        <UrlListener onChange={readUrl} />
+      </Suspense>
       <div className="max-lg:hidden">
-        <Wall chosen={category} onChoose={onChoose} />
+        <Wall chosen={category} onChoose={onWall} />
       </div>
 
-      <div className="min-w-0">
+      <div className="min-h-svh min-w-0">
         <div
           data-field
           role="search"
-          className="sticky top-0 z-20 mr-[calc(var(--bleed)*-1)] flex min-h-14 lg:min-h-16"
+          className="sticky top-0 z-20 mr-[calc(var(--bleed)*-1)] flex h-14 lg:h-16"
         >
           <div className="bg-card relative min-w-0 grow">
             <input
+              ref={input}
               type="text"
               inputMode="search"
               enterKeyHint="search"
               autoComplete="off"
               aria-label={resources.search}
               placeholder={resources.search}
-              value={query}
+              value={text}
               onChange={(e) => {
                 setQuery(e.target.value);
-                toTop(false);
+                toTop();
               }}
               onKeyDown={(e) => {
                 if (e.key === "Enter") e.currentTarget.blur();
+                if (e.key === "Escape") setQuery("");
               }}
               className="placeholder:text-muted-foreground pl-gutter size-full pr-12 text-[1.0625rem] outline-offset-[-5px]! placeholder-shown:pr-1 lg:pl-10 lg:text-[1.1875rem]"
             />
-            {query && (
+            {text && (
               <button
                 type="button"
                 aria-label={resources.clearSearch}
-                onClick={() => setQuery("")}
+                onClick={() => {
+                  setQuery("");
+                  input.current?.focus();
+                }}
                 className="absolute inset-y-0 right-0 flex w-12 cursor-pointer items-center justify-center"
               >
                 <X aria-hidden className="size-5" />
@@ -308,182 +347,156 @@ export function ResourcesIndex() {
             )}
           </div>
           <button
+            ref={dieButton}
             type="button"
             onClick={() => {
               pickRandom();
-              toTop(false);
+              toTop();
             }}
             className={cn(
               FIELDS.orange,
-              "hover:bg-stripe-amber lg:pr-gutter max-w-[45%] shrink-0 cursor-pointer px-[16px] text-[1rem] font-medium outline-offset-[-5px]! transition-colors sm:px-5 lg:px-8",
+              "die-button hover:bg-stripe-amber lg:pr-gutter flex shrink-0 cursor-pointer items-center gap-2.5 px-4 text-[1rem] font-medium outline-offset-[-5px]! transition-colors sm:px-5 lg:px-8",
             )}
           >
-            {pick ? resources.random.again : resources.random.idle}
+            <Die face={5} className="size-7 shrink-0 lg:size-8" />
+            <span className="max-[23rem]:sr-only">{resources.random.idle}</span>
           </button>
         </div>
 
-        <div aria-live="polite">
-          {pick && pickCategory && (
-            <div
-              data-field
-              className={cn(
-                fieldOf(pickCategory),
-                "px-gutter mr-[calc(var(--bleed)*-1)] pt-9 pb-6 max-lg:mb-(--seam) lg:px-10 lg:pt-12 lg:pb-9",
-              )}
-            >
+        <Roll
+          pick={pick}
+          onAgain={pickRandom}
+          onClose={() => {
+            clearPick();
+            dieButton.current?.focus();
+          }}
+        >
+          {(link) => (
+            <>
               <Title
-                link={pick}
-                className="block text-[2.125rem] leading-[1.1] font-black tracking-tight decoration-2 lg:text-[3.25rem]"
+                link={link}
+                className="block text-[min(1.75rem,7.5vw)] leading-[1.1] font-black tracking-tight decoration-2 lg:pr-8 lg:text-[2.75rem]"
               />
-              <p className="mt-4 max-w-[620px] text-[1.0625rem] leading-[1.6] text-pretty">
-                {pick.description}
+              <p className="max-w-[620px] text-[1rem] leading-[1.55] text-pretty max-sm:col-span-full sm:mt-3 lg:text-[1.0625rem]">
+                {link.description}
               </p>
-              <Topics
-                link={pick}
-                onCategory={() => onChoose(pick.category)}
-                onTopic={onTopic}
-                className="mt-4"
-              />
-              <CopyLink
-                link={pick}
-                copied={copied === pick.url}
-                onCopy={() => copy(pick.url)}
-                className="text-left"
-              />
-            </div>
+            </>
           )}
-        </div>
+        </Roll>
 
-        {browsing && (
-          <>
-            <PhoneWall chosen={category} onChoose={onChoose} />
-            <section className="px-gutter pt-14 lg:px-10 lg:pt-14">
-              <h2 className={cn(h2, "mb-5")}>{resources.picksTitle}</h2>
-              <ul className="max-w-[760px]">
-                {resources.picks.map((item) => (
-                  <li key={item.href} className="py-3">
-                    <SmartLink
-                      link={item}
-                      className="decoration-foreground/40 -my-2 inline-block py-2 font-serif text-[min(1.5rem,9vw)] leading-[1.2] font-extrabold tracking-tight underline decoration-1 underline-offset-4 hover:decoration-current lg:text-[1.75rem]"
-                    />
-                    <p className="text-muted-foreground mt-1 text-[1rem] leading-[1.6] text-pretty lg:text-[1.0625rem]">
-                      {item.line}
-                    </p>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          </>
+        <PhoneWall chosen={category} onChoose={onWall} />
+
+        {!isStart && (
+          <div
+            data-field
+            className="face-bar mr-[calc(var(--bleed)*-1)] grid grid-cols-[minmax(0,1fr)] max-lg:mt-(--seam)"
+          >
+            {/* The new one slides over it. */}
+            {before && before !== ALL && (
+              <Face
+                category={before}
+                query=""
+                count={before.count}
+                aria-hidden
+                inert
+              />
+            )}
+            <Face
+              key={category.id}
+              category={category}
+              query={query}
+              count={count}
+              headingRef={heading}
+              onClearQuery={() => fromList(() => setQuery(""))}
+              onReset={() => fromList(reset)}
+              className={cn(direction !== 0 && "wipe-in")}
+            />
+          </div>
         )}
 
         <div
-          data-field={current ? "" : undefined}
-          className={cn(
-            "px-gutter flex flex-wrap items-baseline gap-x-4 lg:px-10",
-            current
-              ? cn(
-                  fieldOf(current),
-                  "mr-[calc(var(--bleed)*-1)] pt-10 pb-5 lg:pt-16 lg:pb-7",
-                )
-              : "pt-14",
-          )}
+          key={isStart ? "start" : `in ${category.id}`}
+          style={{ "--shift": `${direction * 24}px` } as CSSProperties}
+          className={cn(direction !== 0 && "slide-in")}
         >
-          <h2
-            ref={heading}
-            tabIndex={-1}
-            data-focus-start
-            className={cn(
-              "font-serif tracking-tight",
-              current
-                ? "text-[min(3.25rem,14vw)] leading-none font-black lg:text-[5rem]"
-                : h2,
-            )}
-          >
-            {current?.name ?? ALL.name}
-          </h2>
-          <span
-            role="status"
-            className="text-[1.1875rem] [overflow-wrap:anywhere]"
-          >
-            {count}
-          </span>
-          {current && (
-            <button
-              type="button"
-              onClick={() => onChoose(ALL.id)}
-              className={cn(
-                TEXT_BUTTON,
-                "mt-1.5 basis-full text-left text-[1rem] font-medium",
-              )}
-            >
-              {ALL.name} ({TOTAL})
-            </button>
+          {isStart && (
+            <>
+              <TodaysPicks />
+              <div className="px-gutter flex flex-wrap items-baseline gap-x-4 pt-14 lg:px-10">
+                <h2 ref={heading} tabIndex={-1} data-focus-start className={h2}>
+                  {ALL.name}
+                </h2>
+                <span className="text-[1.1875rem]">{ALL.count}</span>
+              </div>
+            </>
+          )}
+
+          {links.length > 0 ? (
+            <ul className="px-gutter pt-6 lg:px-10">
+              {links.map((link) => (
+                <li
+                  key={link.id}
+                  className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-6 pt-5 xl:grid-cols-[minmax(0,2fr)_minmax(0,3fr)_auto] xl:gap-x-10"
+                >
+                  <div>
+                    <Title
+                      link={link}
+                      className="inline-block text-[min(1.25rem,8vw)] leading-[1.25] font-bold max-lg:py-2.5 pointer-coarse:py-2.5"
+                    />
+                    {site(link) && (
+                      <p className="text-muted-foreground text-[0.9375rem] break-words max-lg:-mt-2 max-lg:mb-1">
+                        {site(link)}
+                      </p>
+                    )}
+                  </div>
+                  <CopyLink
+                    link={link}
+                    copied={copied === link.url}
+                    onCopy={() => copy(link.url)}
+                    className="self-start text-right lg:-mt-2.5 xl:order-last"
+                  />
+                  <div className="max-xl:col-span-full">
+                    <p className="text-muted-foreground text-[1rem] leading-[1.5] text-pretty">
+                      {link.description}
+                    </p>
+                    <Topics
+                      link={link}
+                      onCategory={
+                        category === ALL
+                          ? () => fromList(() => choose(link.category))
+                          : undefined
+                      }
+                      onTopic={onTopic}
+                    />
+                  </div>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <div className="px-gutter pt-8 lg:px-10">
+              <h3 className="font-serif text-[1.4375rem] font-bold">
+                {resources.empty.title}
+              </h3>
+              <p className="text-muted-foreground mt-1.5 text-[1.0625rem]">
+                {resources.empty.text}
+              </p>
+            </div>
+          )}
+          {more && (
+            <div data-field className="mr-[calc(var(--bleed)*-1)] pt-8">
+              <button
+                type="button"
+                onClick={showMore}
+                className={cn(
+                  FIELDS.cream,
+                  "px-gutter hover:bg-stripe-amber h-14 w-full cursor-pointer text-left text-[1.0625rem] font-medium outline-offset-[-5px]! transition-colors lg:h-16 lg:px-10 lg:text-[1.1875rem]",
+                )}
+              >
+                {resources.loadMore}
+              </button>
+            </div>
           )}
         </div>
-
-        {links.length > 0 ? (
-          <ul className="px-gutter pt-6 lg:px-10">
-            {links.map((link) => (
-              <li
-                key={link.id}
-                className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-6 pt-5 xl:grid-cols-[minmax(0,2fr)_minmax(0,3fr)_auto] xl:gap-x-10"
-              >
-                <div>
-                  <Title
-                    link={link}
-                    className="inline-block text-[min(1.25rem,8vw)] leading-[1.25] font-bold max-lg:py-2.5 pointer-coarse:py-2.5"
-                  />
-                  {site(link) && (
-                    <p className="text-muted-foreground text-[0.9375rem] break-words max-lg:-mt-2 max-lg:mb-1">
-                      {site(link)}
-                    </p>
-                  )}
-                </div>
-                <CopyLink
-                  link={link}
-                  copied={copied === link.url}
-                  onCopy={() => copy(link.url)}
-                  className="self-start text-right lg:-mt-2.5 xl:order-last"
-                />
-                <div className="max-xl:col-span-full">
-                  <p className="text-muted-foreground text-[1rem] leading-[1.5] text-pretty">
-                    {link.description}
-                  </p>
-                  <Topics
-                    link={link}
-                    onCategory={
-                      current ? undefined : () => onChoose(link.category)
-                    }
-                    onTopic={onTopic}
-                  />
-                </div>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <div className="px-gutter pt-8 lg:px-10">
-            <h3 className="font-serif text-[1.4375rem] font-bold">
-              {resources.empty.title}
-            </h3>
-            <p className="text-muted-foreground mt-1.5 text-[1.0625rem]">
-              {resources.empty.text}
-            </p>
-          </div>
-        )}
-        {more && (
-          <div data-field className="mr-[calc(var(--bleed)*-1)] pt-8">
-            <button
-              type="button"
-              onClick={showMore}
-              className={cn(
-                FIELDS.cream,
-                "px-gutter hover:bg-stripe-amber h-14 w-full cursor-pointer text-left text-[1.0625rem] font-medium outline-offset-[-5px]! transition-colors lg:h-16 lg:px-10 lg:text-[1.1875rem]",
-              )}
-            >
-              {resources.loadMore}
-            </button>
-          </div>
-        )}
       </div>
     </div>
   );

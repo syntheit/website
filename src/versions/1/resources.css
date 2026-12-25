@@ -1,0 +1,279 @@
+/* The categories: a wall on the left from 1024px, two to a row on phones. */
+:root {
+  --drawer: 0.28s cubic-bezier(0.3, 0.9, 0.3, 1);
+}
+.band {
+  position: relative;
+  /* A button puts its content in the middle otherwise. */
+  display: flex;
+  align-items: flex-start;
+  overflow: hidden;
+  cursor: pointer;
+  text-align: left;
+}
+.band-label {
+  display: flex;
+  align-items: center;
+  gap: 0 0.625rem;
+  width: 100%;
+  height: 100%;
+}
+.band-name {
+  font-family: var(--font-serif);
+  font-size: 1.125rem;
+  font-weight: 750;
+  line-height: 1;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+.band[aria-pressed="true"]:not([data-open]) .band-name {
+  text-decoration-line: underline;
+}
+.band[data-open] .band-name {
+  font-weight: 900;
+  letter-spacing: -0.025em;
+}
+.band-drawing {
+  position: absolute;
+  bottom: 0;
+  visibility: hidden;
+}
+.band:active {
+  box-shadow: inset 0 0 0 99vmax
+    color-mix(in srgb, currentColor 14%, transparent);
+}
+
+@media (min-width: 64rem) {
+  .wall {
+    position: sticky;
+    top: 0;
+    display: flex;
+    flex-direction: column;
+    height: min(100svh, 960px);
+    margin-left: calc(var(--bleed) * -1);
+    border-bottom-right-radius: var(--bend);
+    overflow: hidden auto;
+    box-shadow: 0 0 var(--edge);
+  }
+  /* Its colour fills the seam, up to the title of its list. */
+  .wall[data-open] {
+    box-shadow: var(--seam) 0 var(--edge);
+  }
+  .band {
+    flex: 1 0 0;
+    min-height: 34px;
+    padding-left: calc(var(--bleed) + var(--gutter));
+  }
+  .band[data-open] {
+    flex-grow: 4.75;
+    min-height: 160px;
+  }
+  .band-label {
+    max-height: 64px;
+  }
+  .band[data-open] .band-label {
+    max-height: 82px;
+  }
+  .band[data-open] .band-name {
+    font-size: 2.25rem;
+  }
+  .band-drawing {
+    right: 28px;
+    height: min(128px, 60%);
+    max-width: 200px;
+    translate: 0 100%;
+  }
+  .band[data-open] .band-drawing {
+    visibility: visible;
+    translate: 0 0;
+  }
+  /* The corner of the wall is round. */
+  .band:last-child .band-drawing {
+    right: calc(var(--bend) * 0.75);
+  }
+}
+@media (min-width: 80rem) {
+  .band[data-open] .band-name {
+    font-size: 2.75rem;
+  }
+}
+@media (min-width: 64rem) and (pointer: coarse) {
+  .band {
+    min-height: 44px;
+  }
+}
+
+@media (width < 64rem) {
+  .band-row {
+    display: flex;
+    min-height: 3rem;
+  }
+  .band-row:has([data-open]) {
+    min-height: 8.5rem;
+  }
+  .band {
+    flex: 1 1 50%;
+    min-width: 0;
+    padding-left: var(--gutter);
+  }
+  .band + .band {
+    padding-left: 1rem;
+  }
+  .band-row:has([data-open]) .band {
+    flex-basis: 40%;
+  }
+  .band-row:has([data-open]) .band[data-open] {
+    flex-basis: 60%;
+  }
+  .band-label {
+    gap: 0 0.5rem;
+    height: 3rem;
+  }
+  .band[data-open] .band-label {
+    height: 3.75rem;
+  }
+  .band[data-open] .band-name {
+    font-size: min(2.75rem, 7.8vw);
+  }
+  .band-row:has([data-open]) .band-label {
+    flex-wrap: wrap;
+    align-content: center;
+  }
+  .band-drawing {
+    right: 1rem;
+    height: 4rem;
+    max-width: 45%;
+    translate: 0 100%;
+  }
+  .band[data-open] .band-drawing {
+    visibility: visible;
+    translate: 0 0;
+  }
+}
+@media (width < 22rem) {
+  .band-name {
+    font-size: 1rem;
+  }
+  .band[data-open] .band-name {
+    font-size: 7.4vw;
+  }
+}
+/* Too narrow for two at the browser's font size. */
+@media (width < 18em) {
+  .band-drawing {
+    display: none;
+  }
+  .band-row {
+    flex-direction: column;
+  }
+  .band,
+  .band + .band {
+    min-height: 3rem;
+    padding-left: var(--gutter);
+  }
+}
+
+@media (hover: hover) {
+  .band:not([data-open]):hover .band-label {
+    translate: 8px;
+  }
+  .die-button:hover svg {
+    rotate: 90deg;
+  }
+}
+
+/* Drawings are mostly brown. Some of the bands are too. */
+[data-drawing="wikipedia"] {
+  --stripe-brown: var(--card);
+  --card: var(--field-burnt);
+}
+[data-drawing="geography"] {
+  --stripe-orange: var(--card);
+}
+
+@media (width < 64rem) and (min-height: 30rem) {
+  .face-bar {
+    position: sticky;
+    top: 3.5rem;
+    z-index: 10;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .band,
+  .band-row {
+    transition:
+      flex-grow var(--drawer),
+      flex-basis var(--drawer),
+      min-height var(--drawer);
+  }
+  .band-label {
+    transition:
+      height var(--drawer),
+      max-height var(--drawer),
+      translate 0.18s ease-out;
+  }
+  .wall {
+    transition: box-shadow var(--drawer);
+  }
+  .band-name {
+    transition: font-size var(--drawer);
+  }
+  .band-drawing {
+    transition:
+      translate var(--drawer),
+      visibility 0.28s;
+  }
+  .die-button svg {
+    transition: rotate 0.25s cubic-bezier(0.5, 0, 0.3, 1.4);
+  }
+  .wipe-in {
+    animation: wipe-in 0.28s cubic-bezier(0.4, 0.4, 0.2, 1);
+  }
+  .slide-in {
+    animation: slide-in 0.26s cubic-bezier(0.2, 0.7, 0.3, 1);
+  }
+  .fade-in {
+    animation: slide-in 0.2s ease-out;
+  }
+  .slide-in .fade-in {
+    animation: none;
+  }
+  .roll-result > * {
+    animation: roll-result 0.22s ease-out;
+  }
+}
+/* Out of the wall: from its side, or from under it on phones. */
+@keyframes wipe-in {
+  from {
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+@media (min-width: 64rem) {
+  @keyframes wipe-in {
+    from {
+      clip-path: inset(0 100% 0 0);
+    }
+    to {
+      clip-path: inset(0);
+    }
+  }
+}
+@keyframes slide-in {
+  from {
+    opacity: 0;
+    translate: 0 var(--shift, 0);
+  }
+  60% {
+    opacity: 1;
+  }
+}
+@keyframes roll-result {
+  from {
+    opacity: 0;
+    translate: -16px 0;
+  }
+}

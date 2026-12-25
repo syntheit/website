@@ -1,5 +1,5 @@
 import { Turn } from "@/components/stripes";
-import { Footer } from "@/components/ui/footer";
+import { Footer } from "./footer";
 import { Page } from "@/components/ui/page";
 import { h1, prose, titleTop } from "@/components/ui/text-styles";
 import { resources } from "@/content/resources";

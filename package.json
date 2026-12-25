@@ -15,7 +15,7 @@
     "preview": "next build && next start",
     "start": "next start",
     "sync-photos": "tsx scripts/snapshot-pexels.ts --strict",
-    "test": "tsx --test src/components/stripes/strand.test.ts",
+    "test": "tsx --test src/components/stripes/strand.test.ts src/lib/daily.test.ts",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
