@@ -31,29 +31,30 @@ function NoteCard({ note }: { note: NoteEntry }) {
   };
 
   return (
-    <div className="bg-[#F5EBD9] rounded-xl p-5 border-[1.5px] border-[rgba(59,35,20,0.08)] transition-all duration-200 hover:-translate-y-[3px] hover:shadow-[0_8px_24px_rgba(59,35,20,0.08)] hover:border-[#D4581A] flex flex-col">
-      <span className="inline-block self-start text-[10px] uppercase tracking-[1.5px] text-[#D4581A] font-semibold px-2 py-[3px] bg-[rgba(212,88,26,0.08)] rounded mb-[10px]">
+    <div className="flex flex-col rounded-xl border-[1.5px] border-[rgba(59,35,20,0.08)] bg-[#F5EBD9] p-5 transition-all duration-200 hover:-translate-y-[3px] hover:border-[#D4581A] hover:shadow-[0_8px_24px_rgba(59,35,20,0.08)]">
+      <span className="mb-[10px] inline-block self-start rounded bg-[rgba(212,88,26,0.08)] px-2 py-[3px] text-[10px] font-semibold tracking-[1.5px] text-[#D4581A] uppercase">
         {note.category}
       </span>
-      <h3 className="font-serif text-[15px] font-bold mb-[6px] leading-[1.3]">
+      <h3 className="mb-[6px] font-serif text-[15px] leading-[1.3] font-bold">
         {note.title}
       </h3>
-      <p className="text-[13px] text-[#7A5C42] leading-[1.55] mb-[10px]">
+      <p className="mb-[10px] text-[13px] leading-[1.55] text-[#7A5C42]">
         {note.description}
       </p>
-      <div className="mt-auto flex items-center gap-[6px] pt-[10px] border-t border-[rgba(59,35,20,0.06)] text-[11px] text-[#7A5C42] overflow-hidden">
+      <div className="mt-auto flex items-center gap-[6px] border-t border-[rgba(59,35,20,0.06)] pt-[10px] text-[11px] text-[#7A5C42]">
         <a
           href={note.url}
           target="_blank"
           rel="noopener noreferrer"
-          className="text-[#D4581A] text-[11px] no-underline hover:underline truncate"
+          className="truncate text-[11px] text-[#D4581A] no-underline hover:underline"
         >
           {displayUrl}
         </a>
-        <div className="flex items-center gap-1 shrink-0 ml-auto">
+        <div className="-my-3 -mr-3 ml-auto flex shrink-0">
           <button
             onClick={copyUrl}
-            className="cursor-pointer p-1 text-[#7A5C42] hover:text-[#D4581A] transition-colors rounded"
+            className="flex size-11 cursor-pointer items-center justify-center text-[#7A5C42] transition-colors hover:text-[#D4581A]"
+            aria-label={`Copy link: ${note.title}`}
           >
             {copied ? (
               <Check className="h-3 w-3 text-green-600" />
@@ -65,7 +66,8 @@ function NoteCard({ note }: { note: NoteEntry }) {
             href={note.url}
             target="_blank"
             rel="noopener noreferrer"
-            className="p-1 text-[#7A5C42] hover:text-[#D4581A] transition-colors"
+            className="flex size-11 items-center justify-center text-[#7A5C42] transition-colors hover:text-[#D4581A]"
+            aria-label={`Open link: ${note.title}`}
           >
             <ExternalLink className="h-3 w-3" />
           </a>
@@ -99,31 +101,31 @@ function ResourceCard({
   };
 
   return (
-    <div className="bg-[#F5EBD9] rounded-xl p-5 border-[1.5px] border-[rgba(59,35,20,0.08)] transition-all duration-200 hover:-translate-y-[3px] hover:shadow-[0_8px_24px_rgba(59,35,20,0.08)] hover:border-[#D4581A] flex flex-col">
-      <span className="inline-block self-start text-[10px] uppercase tracking-[1.5px] text-[#D4581A] font-semibold px-2 py-[3px] bg-[rgba(212,88,26,0.08)] rounded mb-[10px]">
+    <div className="flex flex-col rounded-xl border-[1.5px] border-[rgba(59,35,20,0.08)] bg-[#F5EBD9] p-5 transition-all duration-200 hover:-translate-y-[3px] hover:border-[#D4581A] hover:shadow-[0_8px_24px_rgba(59,35,20,0.08)]">
+      <span className="mb-[10px] inline-block self-start rounded bg-[rgba(212,88,26,0.08)] px-2 py-[3px] text-[10px] font-semibold tracking-[1.5px] text-[#D4581A] uppercase">
         {resource.category}
       </span>
-      <h3 className="font-serif text-[15px] font-bold mb-[6px] leading-[1.3]">
+      <h3 className="mb-[6px] font-serif text-[15px] leading-[1.3] font-bold">
         {resource.title}
       </h3>
-      <p className="text-[13px] text-[#7A5C42] leading-[1.55] mb-[10px]">
+      <p className="mb-[10px] text-[13px] leading-[1.55] text-[#7A5C42]">
         {resource.description}
       </p>
       {resource.topics.length > 0 && (
-        <div className="flex flex-wrap gap-[5px] mb-[10px]">
+        <div className="mb-[10px] flex flex-wrap gap-[5px]">
           {resource.topics.slice(0, 5).map((t) =>
             onTopicClick ? (
               <button
                 key={t}
                 onClick={() => onTopicClick(t)}
-                className="cursor-pointer text-[10px] text-[#7A5C42] bg-[rgba(59,35,20,0.06)] hover:bg-[rgba(212,88,26,0.15)] hover:text-[#D4581A] px-[7px] py-[2px] rounded-full font-mono transition-colors"
+                className="cursor-pointer rounded-full bg-[rgba(59,35,20,0.06)] px-[7px] py-[2px] font-mono text-[10px] text-[#7A5C42] transition-colors hover:bg-[rgba(212,88,26,0.15)] hover:text-[#D4581A]"
               >
                 {t}
               </button>
             ) : (
               <span
                 key={t}
-                className="text-[10px] text-[#7A5C42] bg-[rgba(59,35,20,0.06)] px-[7px] py-[2px] rounded-full font-mono"
+                className="rounded-full bg-[rgba(59,35,20,0.06)] px-[7px] py-[2px] font-mono text-[10px] text-[#7A5C42]"
               >
                 {t}
               </span>
@@ -131,19 +133,20 @@ function ResourceCard({
           )}
         </div>
       )}
-      <div className="mt-auto flex items-center gap-[6px] pt-[10px] border-t border-[rgba(59,35,20,0.06)] text-[11px] text-[#7A5C42] overflow-hidden">
+      <div className="mt-auto flex items-center gap-[6px] border-t border-[rgba(59,35,20,0.06)] pt-[10px] text-[11px] text-[#7A5C42]">
         <a
           href={resource.url}
           target="_blank"
           rel="noopener noreferrer"
-          className="text-[#D4581A] text-[11px] no-underline hover:underline truncate"
+          className="truncate text-[11px] text-[#D4581A] no-underline hover:underline"
         >
           {displayUrl}
         </a>
-        <div className="flex items-center gap-1 shrink-0 ml-auto">
+        <div className="-my-3 -mr-3 ml-auto flex shrink-0">
           <button
             onClick={copyUrl}
-            className="cursor-pointer p-1 text-[#7A5C42] hover:text-[#D4581A] transition-colors rounded"
+            className="flex size-11 cursor-pointer items-center justify-center text-[#7A5C42] transition-colors hover:text-[#D4581A]"
+            aria-label={`Copy link: ${resource.title}`}
           >
             {copied ? (
               <Check className="h-3 w-3 text-green-600" />
@@ -155,7 +158,8 @@ function ResourceCard({
             href={resource.url}
             target="_blank"
             rel="noopener noreferrer"
-            className="p-1 text-[#7A5C42] hover:text-[#D4581A] transition-colors"
+            className="flex size-11 items-center justify-center text-[#7A5C42] transition-colors hover:text-[#D4581A]"
+            aria-label={`Open link: ${resource.title}`}
           >
             <ExternalLink className="h-3 w-3" />
           </a>
@@ -283,11 +287,11 @@ export function LocationDetail({
   const metaEntries = Object.entries(location.meta);
 
   return (
-    <div className="h-full overflow-y-auto px-6 py-9 md:px-12 pb-16">
+    <div className="h-full overflow-y-auto px-6 py-9 pb-16 md:px-12">
       {/* ── Header ── */}
-      <div className="mb-7 pb-5 border-b-2 border-[#3B2314]">
+      <div className="mb-7 border-b-2 border-[#3B2314] pb-5">
         {parent && (
-          <div className="text-[13px] text-[#7A5C42] mb-2">
+          <div className="mb-2 text-[13px] text-[#7A5C42]">
             <Link
               href={`/world/${parent.slug}`}
               className="text-[#D4581A] no-underline hover:underline"
@@ -299,14 +303,14 @@ export function LocationDetail({
           </div>
         )}
 
-        <h1 className="font-serif text-[32px] md:text-[42px] font-black mb-[10px] text-[#3B2314]">
+        <h1 className="mb-[10px] font-serif text-[32px] font-black text-[#3B2314] md:text-[42px]">
           {location.name}
         </h1>
 
         <div className="flex flex-wrap gap-6 md:gap-8">
           {metaEntries.map(([label, value]) => (
             <div key={label}>
-              <div className="text-[11px] uppercase tracking-[1px] text-[#D4581A] font-semibold mb-[2px]">
+              <div className="mb-[2px] text-[11px] font-semibold tracking-[1px] text-[#D4581A] uppercase">
                 {label}
               </div>
               <div className="text-[14px]">
@@ -315,7 +319,7 @@ export function LocationDetail({
                     href={value === "#" ? undefined : value}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-[#D4581A] no-underline font-medium hover:opacity-70 transition-opacity"
+                    className="font-medium text-[#D4581A] no-underline transition-opacity hover:opacity-70"
                   >
                     {label === "Photos" ? "View album →" : value}
                   </a>
@@ -327,10 +331,12 @@ export function LocationDetail({
           ))}
           {explorer.livePlaceCount > 0 && (
             <div>
-              <div className="text-[11px] uppercase tracking-[1px] text-[#D4581A] font-semibold mb-[2px]">
+              <div className="mb-[2px] text-[11px] font-semibold tracking-[1px] text-[#D4581A] uppercase">
                 Places
               </div>
-              <div className="text-[14px] font-mono">{explorer.livePlaceCount}</div>
+              <div className="font-mono text-[14px]">
+                {explorer.livePlaceCount}
+              </div>
             </div>
           )}
         </div>
@@ -341,7 +347,7 @@ export function LocationDetail({
           internal state (selection, hover, area chip) doesn't bleed across.
           Hidden for locations with no places (resource-only countries). ── */}
       {explorer.livePlaceCount > 0 && (
-        <div className="h-[640px] rounded-2xl overflow-hidden border-[1.5px] border-[rgba(59,35,20,0.08)] mb-9">
+        <div className="mb-9 h-[640px] overflow-hidden rounded-2xl border-[1.5px] border-[rgba(59,35,20,0.08)]">
           <PlaceExplorer
             key={location.slug}
             places={places}
@@ -356,35 +362,35 @@ export function LocationDetail({
       {/* ── Notes section ── */}
       {location.notes.length > 0 && (
         <div>
-          <div className="flex h-[6px] rounded-[3px] overflow-hidden my-9">
+          <div className="my-9 flex h-[6px] overflow-hidden rounded-[3px]">
             <div className="flex-1 bg-[#3B2314]" />
             <div className="flex-1 bg-[#D4581A]" />
             <div className="flex-1 bg-[#E8941A]" />
             <div className="flex-1 bg-[#E8C95A]" />
           </div>
-          <h2 className="font-serif text-[24px] font-bold mb-4">Notes</h2>
+          <h2 className="mb-4 font-serif text-[24px] font-bold">Notes</h2>
 
-          <div className="flex gap-3 mb-4 items-center flex-wrap">
+          <div className="mb-4 flex flex-wrap items-center gap-3">
             <input
               type="text"
               value={noteSearch}
               onChange={(e) => setNoteSearch(e.target.value)}
               placeholder="Search notes..."
-              className="flex-1 max-w-[280px] px-[14px] py-2 bg-[#F5EBD9] border-[1.5px] border-[rgba(59,35,20,0.08)] rounded-[10px] text-[13px] text-[#3B2314] outline-none focus:border-[#D4581A] placeholder:text-[#7A5C42] font-sans"
+              className="max-w-[280px] flex-1 rounded-[10px] border-[1.5px] border-[rgba(59,35,20,0.08)] bg-[#F5EBD9] px-[14px] py-2 font-sans text-[13px] text-[#3B2314] outline-none placeholder:text-[#7A5C42] focus:border-[#D4581A]"
             />
-            <div className="flex gap-[6px] flex-wrap">
+            <div className="flex flex-wrap gap-[6px]">
               {noteCategories.map((cat) => (
                 <button
                   key={cat}
                   onClick={() => setActiveNoteCategory(cat)}
-                  className={`px-3 py-[5px] border-[1.5px] rounded-full text-[12px] font-medium font-sans transition-all duration-150 cursor-pointer ${
+                  className={`cursor-pointer rounded-full border-[1.5px] px-3 py-[5px] font-sans text-[12px] font-medium transition-all duration-150 ${
                     activeNoteCategory === cat
-                      ? "bg-[#3B2314] text-[#F5EBD9] border-[#3B2314]"
-                      : "bg-transparent text-[#7A5C42] border-[#3B2314] hover:border-[#D4581A] hover:text-[#D4581A]"
+                      ? "border-[#3B2314] bg-[#3B2314] text-[#F5EBD9]"
+                      : "border-[#3B2314] bg-transparent text-[#7A5C42] hover:border-[#D4581A] hover:text-[#D4581A]"
                   }`}
                 >
                   {cat}
-                  <span className="font-mono text-[10px] ml-[3px] opacity-70">
+                  <span className="ml-[3px] font-mono text-[10px] opacity-70">
                     {noteCategoryCounts[cat] ?? 0}
                   </span>
                 </button>
@@ -392,19 +398,19 @@ export function LocationDetail({
             </div>
           </div>
 
-          <div className="font-mono text-[11px] text-[#7A5C42] text-right mb-3">
+          <div className="mb-3 text-right font-mono text-[11px] text-[#7A5C42]">
             {filteredNotes.length}{" "}
             {filteredNotes.length === 1 ? "note" : "notes"}
           </div>
 
           {filteredNotes.length > 0 ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-[14px]">
+            <div className="grid grid-cols-1 gap-[14px] md:grid-cols-2">
               {filteredNotes.map((note, i) => (
                 <NoteCard key={i} note={note} />
               ))}
             </div>
           ) : (
-            <div className="text-center py-12 text-[#7A5C42] text-[14px] italic">
+            <div className="py-12 text-center text-[14px] text-[#7A5C42] italic">
               No notes found
             </div>
           )}
@@ -414,7 +420,7 @@ export function LocationDetail({
       {/* ── Reading & References: enriched resources tagged with this location ── */}
       {resources.length > 0 && (
         <>
-          <div className="flex h-[6px] rounded-[3px] overflow-hidden my-9">
+          <div className="my-9 flex h-[6px] overflow-hidden rounded-[3px]">
             <div className="flex-1 bg-[#3B2314]" />
             <div className="flex-1 bg-[#D4581A]" />
             <div className="flex-1 bg-[#E8941A]" />
@@ -422,31 +428,31 @@ export function LocationDetail({
           </div>
 
           <div>
-            <h2 className="font-serif text-[24px] font-bold mb-4">
+            <h2 className="mb-4 font-serif text-[24px] font-bold">
               Reading &amp; References
             </h2>
 
-            <div className="flex gap-3 mb-4 items-center flex-wrap">
+            <div className="mb-4 flex flex-wrap items-center gap-3">
               <input
                 type="text"
                 value={resourceSearch}
                 onChange={(e) => setResourceSearch(e.target.value)}
                 placeholder="Search resources..."
-                className="flex-1 max-w-[280px] px-[14px] py-2 bg-[#F5EBD9] border-[1.5px] border-[rgba(59,35,20,0.08)] rounded-[10px] text-[13px] text-[#3B2314] outline-none focus:border-[#D4581A] placeholder:text-[#7A5C42] font-sans"
+                className="max-w-[280px] flex-1 rounded-[10px] border-[1.5px] border-[rgba(59,35,20,0.08)] bg-[#F5EBD9] px-[14px] py-2 font-sans text-[13px] text-[#3B2314] outline-none placeholder:text-[#7A5C42] focus:border-[#D4581A]"
               />
-              <div className="flex gap-[6px] flex-wrap">
+              <div className="flex flex-wrap gap-[6px]">
                 {resourceCategories.map((cat) => (
                   <button
                     key={cat}
                     onClick={() => setActiveResourceCategory(cat)}
-                    className={`px-3 py-[5px] border-[1.5px] rounded-full text-[12px] font-medium font-sans transition-all duration-150 cursor-pointer ${
+                    className={`cursor-pointer rounded-full border-[1.5px] px-3 py-[5px] font-sans text-[12px] font-medium transition-all duration-150 ${
                       activeResourceCategory === cat
-                        ? "bg-[#3B2314] text-[#F5EBD9] border-[#3B2314]"
-                        : "bg-transparent text-[#7A5C42] border-[#3B2314] hover:border-[#D4581A] hover:text-[#D4581A]"
+                        ? "border-[#3B2314] bg-[#3B2314] text-[#F5EBD9]"
+                        : "border-[#3B2314] bg-transparent text-[#7A5C42] hover:border-[#D4581A] hover:text-[#D4581A]"
                     }`}
                   >
                     {cat}
-                    <span className="font-mono text-[10px] ml-[3px] opacity-70">
+                    <span className="ml-[3px] font-mono text-[10px] opacity-70">
                       {resourceCategoryCounts[cat] ?? 0}
                     </span>
                   </button>
@@ -454,13 +460,13 @@ export function LocationDetail({
               </div>
             </div>
 
-            <div className="font-mono text-[11px] text-[#7A5C42] text-right mb-3">
+            <div className="mb-3 text-right font-mono text-[11px] text-[#7A5C42]">
               {filteredResources.length}{" "}
               {filteredResources.length === 1 ? "resource" : "resources"}
             </div>
 
             {filteredResources.length > 0 ? (
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-[14px]">
+              <div className="grid grid-cols-1 gap-[14px] md:grid-cols-2">
                 {filteredResources.map((r) => (
                   <ResourceCard
                     key={r.id}
@@ -470,7 +476,7 @@ export function LocationDetail({
                 ))}
               </div>
             ) : (
-              <div className="text-center py-12 text-[#7A5C42] text-[14px] italic">
+              <div className="py-12 text-center text-[14px] text-[#7A5C42] italic">
                 No resources match this filter
               </div>
             )}

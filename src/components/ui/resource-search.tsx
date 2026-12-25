@@ -13,21 +13,22 @@ export function ResourceSearch({
   onSearchChange,
 }: ResourceSearchProps) {
   return (
-    <div className="flex-1 min-w-0 basis-full sm:basis-0 relative">
-      <Search className="absolute left-4 top-1/2 w-4 h-4 transform -translate-y-1/2 text-muted-foreground opacity-50" />
+    <div className="relative min-w-0 flex-1 basis-full sm:basis-0">
+      <Search className="text-muted-foreground absolute top-1/2 left-4 h-4 w-4 -translate-y-1/2 transform opacity-50" />
       <input
         type="text"
         placeholder={resources.search}
         value={searchQuery}
         onChange={(e) => onSearchChange(e.target.value)}
-        className="w-full bg-card border-[1.5px] border-border rounded-xl py-3 pl-11 pr-10 text-[14px] text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary transition-colors"
+        className="bg-card border-border text-foreground placeholder:text-muted-foreground focus:border-primary w-full rounded-xl border-[1.5px] py-3 pr-10 pl-11 text-[14px] transition-colors focus:outline-none"
       />
       {searchQuery && (
         <button
           onClick={() => onSearchChange("")}
-          className="cursor-pointer absolute right-3 top-1/2 transform -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
+          className="text-muted-foreground hover:text-foreground absolute top-1/2 -right-0.5 flex size-11 -translate-y-1/2 cursor-pointer items-center justify-center transition-colors"
+          aria-label={resources.clearSearch}
         >
-          <X className="w-4 h-4" />
+          <X className="h-4 w-4" />
         </button>
       )}
     </div>

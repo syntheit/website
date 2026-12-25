@@ -44,6 +44,10 @@ export const resources = {
     },
   ] satisfies Pick[],
   search: "Search all resources",
+  clearSearch: "Clear search",
+  /** Names for the icon buttons on a card. The title goes after them. */
+  copyLink: "Copy link",
+  openLink: "Open link",
   random: { idle: "Random one", rolling: "Picking one", again: "Another one" },
   empty: {
     title: "Nothing found",

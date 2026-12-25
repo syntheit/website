@@ -1,6 +1,6 @@
 import type { CSSProperties } from "react";
 import { cn } from "@/lib/utils";
-import { STRIPES, type Ink, type StripeSize } from "./tokens";
+import { STRIPES, type StripeSize } from "./tokens";
 
 interface BendProps {
   /** Which corner of the box the stripes run around. */
@@ -10,8 +10,6 @@ interface BendProps {
   /** The stripe on the inside of the turn. Alternate it on S-curves so each
    * colour stays in its lane. */
   inner?: "brown" | "amber";
-  /** Overrides the site-wide ink. */
-  ink?: Ink;
   className?: string;
   style?: CSSProperties;
 }
@@ -21,7 +19,6 @@ export function Bend({
   corner,
   size = "auto",
   inner = "brown",
-  ink,
   className,
   style,
 }: BendProps) {
@@ -31,7 +28,6 @@ export function Bend({
       aria-hidden
       data-corner={corner}
       data-stripe={size}
-      data-ink={ink}
       className={cn("bend pointer-events-none relative", className)}
       style={style}
     >

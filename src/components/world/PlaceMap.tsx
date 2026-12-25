@@ -8,12 +8,7 @@ import {
   useEffect,
   useState,
 } from "react";
-import Map, {
-  Source,
-  Layer,
-  Popup,
-  type MapRef,
-} from "react-map-gl/maplibre";
+import Map, { Source, Layer, Popup, type MapRef } from "react-map-gl/maplibre";
 import { setWorkerUrl } from "maplibre-gl";
 import type {
   GeoJSONSource,
@@ -25,11 +20,7 @@ import type {
 import "maplibre-gl/dist/maplibre-gl.css";
 import type { Place } from "@/types/world";
 import { categoryLabel, countryLabel } from "@/lib/world-places";
-import {
-  CATEGORY_COLOR,
-  UNCATEGORIZED_COLOR,
-  ICON_PATHS,
-} from "./place-icons";
+import { CATEGORY_COLOR, UNCATEGORIZED_COLOR, ICON_PATHS } from "./place-icons";
 
 // maplibre 6 resolves its worker via import.meta.url, which points at a bundled
 // chunk under Next. Point it at the worker emitted as a static asset instead.
@@ -86,11 +77,16 @@ const PIN_SIZE_EXPRESSION: ExpressionSpecification = [
   "interpolate",
   ["linear"],
   ["zoom"],
-  2, 0.18,
-  4, 0.22,
-  7, 0.3,
-  10, 0.4,
-  14, 0.55,
+  2,
+  0.18,
+  4,
+  0.22,
+  7,
+  0.3,
+  10,
+  0.4,
+  14,
+  0.55,
 ];
 
 const HALO_RADIUS_EXPRESSION: ExpressionSpecification = [
@@ -400,9 +396,7 @@ export const PlaceMap = forwardRef<PlaceMapHandle, Props>(function PlaceMap(
 
     // Click handlers are sync wrappers around async work so MapLibre's
     // event system (which expects void returns) doesn't see a Promise.
-    const expandCluster = async (
-      cluster: MapGeoJSONFeature,
-    ): Promise<void> => {
+    const expandCluster = async (cluster: MapGeoJSONFeature): Promise<void> => {
       const clusterId = cluster.properties?.cluster_id as number | undefined;
       const src = map.getSource(SOURCE_ID);
       if (
@@ -485,17 +479,22 @@ export const PlaceMap = forwardRef<PlaceMapHandle, Props>(function PlaceMap(
           type="circle"
           filter={["has", "point_count"]}
           paint={{
-            "circle-color": "#D4581A",
+            // --rust: white numbers need the darker orange.
+            "circle-color": "#963608",
             "circle-stroke-width": 2.5,
             "circle-stroke-color": "rgba(255,255,255,0.92)",
             "circle-radius": [
               "step",
               ["get", "point_count"],
               14,
-              10, 18,
-              50, 24,
-              200, 30,
-              500, 36,
+              10,
+              18,
+              50,
+              24,
+              200,
+              30,
+              500,
+              36,
             ],
             "circle-opacity": 0.95,
           }}
@@ -510,9 +509,12 @@ export const PlaceMap = forwardRef<PlaceMapHandle, Props>(function PlaceMap(
               "step",
               ["get", "point_count"],
               12,
-              10, 13,
-              50, 14,
-              200, 15,
+              10,
+              13,
+              50,
+              14,
+              200,
+              15,
             ],
             "text-font": ["Noto Sans Bold"],
             "text-allow-overlap": true,
@@ -545,10 +547,14 @@ export const PlaceMap = forwardRef<PlaceMapHandle, Props>(function PlaceMap(
               "interpolate",
               ["linear"],
               ["zoom"],
-              2, 5,
-              6, 9,
-              10, 13,
-              14, 17,
+              2,
+              5,
+              6,
+              9,
+              10,
+              13,
+              14,
+              17,
             ],
           }}
         />
@@ -563,8 +569,10 @@ export const PlaceMap = forwardRef<PlaceMapHandle, Props>(function PlaceMap(
                 "interpolate",
                 ["linear"],
                 ["zoom"],
-                2, 3,
-                14, 7,
+                2,
+                3,
+                14,
+                7,
               ],
               "circle-stroke-width": 1,
               "circle-stroke-color": "#FFFFFF",
@@ -609,16 +617,16 @@ export const PlaceMap = forwardRef<PlaceMapHandle, Props>(function PlaceMap(
           closeOnClick={false}
           className="place-hover-popup"
         >
-          <div className="px-3 py-2 max-w-[240px]">
+          <div className="max-w-[240px] px-3 py-2">
             {hoveredPlace.category && (
-              <div className="text-[9px] uppercase tracking-[1.5px] text-[#D4581A] font-semibold mb-[2px]">
+              <div className="mb-[2px] text-[9px] font-semibold tracking-[1.5px] text-[#D4581A] uppercase">
                 {categoryLabel(hoveredPlace.category)}
               </div>
             )}
-            <div className="font-serif text-[14px] font-bold text-[#3B2314] leading-tight">
+            <div className="font-serif text-[14px] leading-tight font-bold text-[#3B2314]">
               {hoveredPlace.name}
             </div>
-            <div className="text-[11px] text-[#7A5C42] mt-[2px] flex items-center gap-1">
+            <div className="mt-[2px] flex items-center gap-1 text-[11px] text-[#7A5C42]">
               <span>{countryLabel(hoveredPlace.country)}</span>
               {hoveredPlace.status === "visited" && (
                 <>
@@ -635,17 +643,19 @@ export const PlaceMap = forwardRef<PlaceMapHandle, Props>(function PlaceMap(
               {hoveredPlace.status === "favorite" && (
                 <>
                   <span className="opacity-50">·</span>
-                  <span className="text-[#D4581A] font-semibold">★ favorite</span>
+                  <span className="font-semibold text-[#D4581A]">
+                    ★ favorite
+                  </span>
                 </>
               )}
             </div>
             {hoveredPlace.address && (
-              <div className="text-[10px] text-[#7A5C42] mt-1 truncate opacity-80">
+              <div className="mt-1 truncate text-[10px] text-[#7A5C42] opacity-80">
                 {hoveredPlace.address}
               </div>
             )}
             {hoveredPlace.note && (
-              <div className="text-[11px] text-[#3B2314] italic mt-1 line-clamp-2 leading-snug">
+              <div className="mt-1 line-clamp-2 text-[11px] leading-snug text-[#3B2314] italic">
                 {hoveredPlace.note}
               </div>
             )}

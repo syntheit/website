@@ -4,8 +4,12 @@
 @source not "../versions/dev";
 
 @theme inline {
-  --font-sans: var(--font-dm-sans), ui-sans-serif, system-ui, sans-serif;
-  --font-serif: var(--font-fraunces), ui-serif, Georgia, serif;
+  --font-sans:
+    var(--font-onest-cyrillic), var(--font-dm-sans), ui-sans-serif, system-ui,
+    sans-serif;
+  --font-serif:
+    var(--font-vollkorn-cyrillic), var(--font-fraunces), ui-serif, Georgia,
+    serif;
   --font-mono: var(--font-space-mono), ui-monospace, monospace;
 
   --radius-sm: calc(var(--radius) - 4px);
@@ -35,10 +39,6 @@
   --color-track: var(--track);
   --color-sidebar: var(--sidebar);
 
-  --color-ink-brown: var(--ink-brown);
-  --color-ink-burnt: var(--ink-burnt);
-  --color-ink-orange: var(--ink-orange);
-  --color-ink-amber: var(--ink-amber);
   --color-stripe-brown: var(--stripe-brown);
   --color-stripe-burnt: var(--stripe-burnt);
   --color-stripe-orange: var(--stripe-orange);
@@ -49,38 +49,43 @@
 
   --shadow-2xs: 0px 4px 8px 0px hsl(0 0% 0% / 0.03);
   --shadow-xs: 0px 4px 8px 0px hsl(0 0% 0% / 0.03);
-  --shadow-sm: 0px 4px 8px 0px hsl(0 0% 0% / 0.05), 0px 1px 2px -1px hsl(0 0% 0% / 0.05);
-  --shadow: 0px 4px 8px 0px hsl(0 0% 0% / 0.05), 0px 1px 2px -1px hsl(0 0% 0% / 0.05);
-  --shadow-md: 0px 4px 8px 0px hsl(0 0% 0% / 0.05), 0px 2px 4px -1px hsl(0 0% 0% / 0.05);
-  --shadow-lg: 0px 4px 8px 0px hsl(0 0% 0% / 0.05), 0px 4px 6px -1px hsl(0 0% 0% / 0.05);
-  --shadow-xl: 0px 4px 8px 0px hsl(0 0% 0% / 0.05), 0px 8px 10px -1px hsl(0 0% 0% / 0.05);
+  --shadow-sm:
+    0px 4px 8px 0px hsl(0 0% 0% / 0.05), 0px 1px 2px -1px hsl(0 0% 0% / 0.05);
+  --shadow:
+    0px 4px 8px 0px hsl(0 0% 0% / 0.05), 0px 1px 2px -1px hsl(0 0% 0% / 0.05);
+  --shadow-md:
+    0px 4px 8px 0px hsl(0 0% 0% / 0.05), 0px 2px 4px -1px hsl(0 0% 0% / 0.05);
+  --shadow-lg:
+    0px 4px 8px 0px hsl(0 0% 0% / 0.05), 0px 4px 6px -1px hsl(0 0% 0% / 0.05);
+  --shadow-xl:
+    0px 4px 8px 0px hsl(0 0% 0% / 0.05), 0px 8px 10px -1px hsl(0 0% 0% / 0.05);
   --shadow-2xl: 0px 4px 8px 0px hsl(0 0% 0% / 0.13);
 }
 
 :root {
-  --background: #E8D5B7;
-  --foreground: #3B2314;
-  --card: #F5EBD9;
-  --card-foreground: #3B2314;
-  --popover: #F5EBD9;
-  --popover-foreground: #3B2314;
-  --primary: #D4581A;
-  --primary-foreground: #F5EBD9;
-  --secondary: #F5EBD9;
-  --secondary-foreground: #3B2314;
-  --muted: #F5EBD9;
-  --muted-foreground: #6B4E36;
-  --accent: #E0C9A8;
-  --accent-foreground: #3B2314;
+  --background: #e8d5b7;
+  --foreground: #3b2314;
+  --card: #f5ebd9;
+  --card-foreground: #3b2314;
+  --popover: #f5ebd9;
+  --popover-foreground: #3b2314;
+  --primary: #d4581a;
+  --primary-foreground: #f5ebd9;
+  --secondary: #f5ebd9;
+  --secondary-foreground: #3b2314;
+  --muted: #f5ebd9;
+  --muted-foreground: #6b4e36;
+  --accent: #e0c9a8;
+  --accent-foreground: #3b2314;
   --destructive: #ef4444;
   --border: rgba(59, 35, 20, 0.08);
   --input: rgba(59, 35, 20, 0.12);
-  --ring: #D4581A;
+  --ring: #d4581a;
   /* Orange for text. --primary is too light to read on tan, so it is for fills. */
   --rust: #963608;
-  --track: #D9C4A3;
-  --sidebar: #E0CBA8;
-  --radius: 1.0rem;
+  --track: #d9c4a3;
+  --sidebar: #e0cba8;
+  --radius: 1rem;
 
   --shell: 1400px;
   --gutter: 32px;
@@ -107,7 +112,9 @@
 }
 
 body {
-  font-family: var(--font-dm-sans), ui-sans-serif, system-ui, sans-serif;
+  font-family:
+    var(--font-onest-cyrillic), var(--font-dm-sans), ui-sans-serif, system-ui,
+    sans-serif;
 }
 
 @layer base {

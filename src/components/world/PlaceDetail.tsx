@@ -35,7 +35,10 @@ function cultureLabel(slug: string): string {
     .join(" ");
 }
 
-function normalizeContactHref(kind: "telegram" | "instagram", value: string): string {
+function normalizeContactHref(
+  kind: "telegram" | "instagram",
+  value: string,
+): string {
   const v = value.trim();
   if (/^https?:\/\//i.test(v)) return v;
   const handle = v.replace(/^@/, "");
@@ -70,7 +73,7 @@ export function PlaceDetail({ place, onClose }: Props) {
 
   return (
     <aside
-      className="absolute top-0 right-0 h-full w-[380px] max-w-[90vw] bg-[#F5EBD9] border-l-[1.5px] border-[rgba(59,35,20,0.12)] shadow-[-8px_0_24px_rgba(59,35,20,0.06)] flex flex-col z-20 animate-[slideInRight_180ms_ease-out]"
+      className="absolute top-0 right-0 z-20 flex h-full w-[380px] max-w-[90vw] animate-[slideInRight_180ms_ease-out] flex-col border-l-[1.5px] border-[rgba(59,35,20,0.12)] bg-[#F5EBD9] shadow-[-8px_0_24px_rgba(59,35,20,0.06)]"
       style={{
         animation: "slideInRight 180ms ease-out",
       }}
@@ -83,11 +86,11 @@ export function PlaceDetail({ place, onClose }: Props) {
       `}</style>
 
       {/* Header */}
-      <div className="px-5 pt-5 pb-3 border-b border-[rgba(59,35,20,0.08)] flex items-start justify-between gap-3">
+      <div className="flex items-start justify-between gap-3 border-b border-[rgba(59,35,20,0.08)] px-5 pt-5 pb-3">
         <div className="min-w-0">
-          <div className="flex items-center gap-2 mb-[6px]">
+          <div className="mb-[6px] flex items-center gap-2">
             {place.category && (
-              <span className="text-[10px] uppercase tracking-[1.5px] text-[#D4581A] font-semibold">
+              <span className="text-[10px] font-semibold tracking-[1.5px] text-[#D4581A] uppercase">
                 {categoryLabel(place.category)}
               </span>
             )}
@@ -101,19 +104,21 @@ export function PlaceDetail({ place, onClose }: Props) {
               />
             )}
             {place.status === "want-to-go" && (
-              <span className="text-[10px] italic text-[#7A5C42]">want to go</span>
+              <span className="text-[10px] text-[#7A5C42] italic">
+                want to go
+              </span>
             )}
           </div>
-          <h2 className="font-serif text-[20px] font-bold text-[#3B2314] leading-tight">
+          <h2 className="font-serif text-[20px] leading-tight font-bold text-[#3B2314]">
             {place.name}
           </h2>
-          <div className="text-[12px] text-[#7A5C42] mt-1">
+          <div className="mt-1 text-[12px] text-[#7A5C42]">
             {countryLabel(place.country)}
           </div>
         </div>
         <button
           onClick={onClose}
-          className="shrink-0 p-1 -m-1 text-[#7A5C42] hover:text-[#D4581A] cursor-pointer transition-colors"
+          className="-m-3.5 flex size-11 shrink-0 cursor-pointer items-center justify-center text-[#7A5C42] transition-colors hover:text-[#D4581A]"
           aria-label="Close detail"
         >
           <X className="h-4 w-4" />
@@ -121,26 +126,30 @@ export function PlaceDetail({ place, onClose }: Props) {
       </div>
 
       {/* Body */}
-      <div className="flex-1 overflow-y-auto px-5 py-4 space-y-5">
+      <div className="flex-1 space-y-5 overflow-y-auto px-5 py-4">
         {place.note && (
           <div>
-            <div className="text-[10px] uppercase tracking-[1.5px] text-[#D4581A] font-semibold mb-1">
+            <div className="mb-1 text-[10px] font-semibold tracking-[1.5px] text-[#D4581A] uppercase">
               Note
             </div>
-            <p className="text-[14px] text-[#3B2314] leading-relaxed">{place.note}</p>
+            <p className="text-[14px] leading-relaxed text-[#3B2314]">
+              {place.note}
+            </p>
           </div>
         )}
 
         {place.address && (
           <div>
-            <div className="text-[10px] uppercase tracking-[1.5px] text-[#D4581A] font-semibold mb-1">
+            <div className="mb-1 text-[10px] font-semibold tracking-[1.5px] text-[#D4581A] uppercase">
               Address
             </div>
             <div className="flex items-start gap-2">
-              <p className="text-[13px] text-[#3B2314] flex-1">{place.address}</p>
+              <p className="flex-1 text-[13px] text-[#3B2314]">
+                {place.address}
+              </p>
               <button
                 onClick={() => copy(place.address!, "address")}
-                className="shrink-0 p-1 text-[#7A5C42] hover:text-[#D4581A] cursor-pointer transition-colors"
+                className="-m-3 flex size-11 shrink-0 cursor-pointer items-center justify-center text-[#7A5C42] transition-colors hover:text-[#D4581A]"
                 aria-label="Copy address"
               >
                 {copied === "address" ? (
@@ -155,7 +164,7 @@ export function PlaceDetail({ place, onClose }: Props) {
 
         {(place.categories.length > 1 || place.tags.length > 0) && (
           <div>
-            <div className="text-[10px] uppercase tracking-[1.5px] text-[#D4581A] font-semibold mb-1 flex items-center gap-1">
+            <div className="mb-1 flex items-center gap-1 text-[10px] font-semibold tracking-[1.5px] text-[#D4581A] uppercase">
               <Tag className="h-2.5 w-2.5" />
               Also
             </div>
@@ -165,7 +174,7 @@ export function PlaceDetail({ place, onClose }: Props) {
                 .map((c) => (
                   <span
                     key={c}
-                    className="text-[11px] px-2 py-[2px] bg-[rgba(212,88,26,0.08)] text-[#D4581A] rounded font-medium"
+                    className="rounded bg-[rgba(212,88,26,0.08)] px-2 py-[2px] text-[11px] font-medium text-[#D4581A]"
                   >
                     {categoryLabel(c)}
                   </span>
@@ -173,7 +182,7 @@ export function PlaceDetail({ place, onClose }: Props) {
               {place.tags.map((t) => (
                 <span
                   key={t}
-                  className="text-[11px] px-2 py-[2px] bg-[rgba(59,35,20,0.08)] text-[#3B2314] rounded font-medium"
+                  className="rounded bg-[rgba(59,35,20,0.08)] px-2 py-[2px] text-[11px] font-medium text-[#3B2314]"
                 >
                   {t}
                 </span>
@@ -186,7 +195,7 @@ export function PlaceDetail({ place, onClose }: Props) {
           <div className="flex flex-wrap gap-x-6 gap-y-3">
             {place.culture && (
               <div>
-                <div className="text-[10px] uppercase tracking-[1.5px] text-[#D4581A] font-semibold mb-1">
+                <div className="mb-1 text-[10px] font-semibold tracking-[1.5px] text-[#D4581A] uppercase">
                   Culture
                 </div>
                 <p className="text-[13px] text-[#3B2314]">
@@ -196,7 +205,7 @@ export function PlaceDetail({ place, onClose }: Props) {
             )}
             {place.access && (
               <div>
-                <div className="text-[10px] uppercase tracking-[1.5px] text-[#D4581A] font-semibold mb-1">
+                <div className="mb-1 text-[10px] font-semibold tracking-[1.5px] text-[#D4581A] uppercase">
                   Access
                 </div>
                 <p className="text-[13px] text-[#3B2314]">
@@ -212,7 +221,7 @@ export function PlaceDetail({ place, onClose }: Props) {
             place.contacts.instagram ??
             place.contacts.googleMaps) && (
             <div>
-              <div className="text-[10px] uppercase tracking-[1.5px] text-[#D4581A] font-semibold mb-1">
+              <div className="mb-1 text-[10px] font-semibold tracking-[1.5px] text-[#D4581A] uppercase">
                 Contact
               </div>
               <div className="flex flex-col gap-[6px]">
@@ -224,10 +233,13 @@ export function PlaceDetail({ place, onClose }: Props) {
                     )}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 text-[13px] text-[#3B2314] hover:text-[#D4581A] transition-colors no-underline"
+                    className="inline-flex items-center gap-2 text-[13px] text-[#3B2314] no-underline transition-colors hover:text-[#D4581A]"
                   >
                     <Send className="h-3.5 w-3.5 text-[#7A5C42]" />
-                    {place.contacts.telegram.trim().replace(/^https?:\/\/(t\.me\/)?/i, "").replace(/^@?/, "@")}
+                    {place.contacts.telegram
+                      .trim()
+                      .replace(/^https?:\/\/(t\.me\/)?/i, "")
+                      .replace(/^@?/, "@")}
                   </a>
                 )}
                 {place.contacts.instagram && (
@@ -238,10 +250,14 @@ export function PlaceDetail({ place, onClose }: Props) {
                     )}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 text-[13px] text-[#3B2314] hover:text-[#D4581A] transition-colors no-underline"
+                    className="inline-flex items-center gap-2 text-[13px] text-[#3B2314] no-underline transition-colors hover:text-[#D4581A]"
                   >
                     <FiInstagram className="h-3.5 w-3.5 text-[#7A5C42]" />
-                    {place.contacts.instagram.trim().replace(/^https?:\/\/(www\.)?instagram\.com\//i, "").replace(/\/$/, "").replace(/^@?/, "@")}
+                    {place.contacts.instagram
+                      .trim()
+                      .replace(/^https?:\/\/(www\.)?instagram\.com\//i, "")
+                      .replace(/\/$/, "")
+                      .replace(/^@?/, "@")}
                   </a>
                 )}
                 {place.contacts.googleMaps && (
@@ -249,7 +265,7 @@ export function PlaceDetail({ place, onClose }: Props) {
                     href={place.contacts.googleMaps}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 text-[13px] text-[#3B2314] hover:text-[#D4581A] transition-colors no-underline"
+                    className="inline-flex items-center gap-2 text-[13px] text-[#3B2314] no-underline transition-colors hover:text-[#D4581A]"
                   >
                     <MapPin className="h-3.5 w-3.5 text-[#7A5C42]" />
                     Google Maps listing
@@ -260,22 +276,22 @@ export function PlaceDetail({ place, onClose }: Props) {
           )}
 
         <div>
-          <div className="text-[10px] uppercase tracking-[1.5px] text-[#D4581A] font-semibold mb-1">
+          <div className="mb-1 text-[10px] font-semibold tracking-[1.5px] text-[#D4581A] uppercase">
             Coordinates
           </div>
-          <p className="text-[12px] text-[#7A5C42] font-mono">
+          <p className="font-mono text-[12px] text-[#7A5C42]">
             {place.lat.toFixed(5)}, {place.lng.toFixed(5)}
           </p>
         </div>
       </div>
 
       {/* Footer actions */}
-      <div className="px-5 py-3 border-t border-[rgba(59,35,20,0.08)]">
+      <div className="border-t border-[rgba(59,35,20,0.08)] px-5 py-3">
         <a
           href={place.googleMapsUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="w-full flex items-center justify-center gap-[6px] px-3 py-[10px] bg-[#3B2314] text-[#F5EBD9] text-[13px] font-medium rounded-lg no-underline hover:bg-[#D4581A] transition-colors"
+          className="hover:bg-rust flex w-full items-center justify-center gap-[6px] rounded-lg bg-[#3B2314] px-3 py-[10px] text-[13px] font-medium text-[#F5EBD9] no-underline transition-colors"
         >
           <ExternalLink className="h-3.5 w-3.5" />
           Open in Google Maps

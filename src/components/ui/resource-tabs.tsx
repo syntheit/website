@@ -13,19 +13,23 @@ interface ResourceTabsProps {
   tabsWithCounts: Tab[];
 }
 
-export function ResourceTabs({ activeTab, onTabChange, tabsWithCounts }: ResourceTabsProps) {
+export function ResourceTabs({
+  activeTab,
+  onTabChange,
+  tabsWithCounts,
+}: ResourceTabsProps) {
   return (
-    <div className="flex flex-wrap gap-[10px] justify-center">
+    <div className="flex gap-[10px] max-md:w-max md:flex-wrap">
       {tabsWithCounts.map((tab) => {
         const isActive = activeTab === tab.id;
         return (
           <button
             key={tab.id}
             onClick={() => onTabChange(tab.id)}
-            className={`cursor-pointer rounded-full px-[18px] py-[8px] text-[13px] font-medium transition-all border-[1.5px] border-foreground ${
+            className={`border-foreground shrink-0 cursor-pointer rounded-full border-[1.5px] px-[18px] py-[8px] text-[13px] font-medium transition-all max-md:min-h-11 ${
               isActive
                 ? "bg-foreground text-card"
-                : "bg-transparent text-muted-foreground hover:bg-foreground hover:text-card"
+                : "text-muted-foreground hover:bg-foreground hover:text-card bg-transparent"
             }`}
           >
             {tab.name} ({tab.count})

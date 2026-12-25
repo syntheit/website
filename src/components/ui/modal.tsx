@@ -41,7 +41,7 @@ export function Modal({
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
       {/* Backdrop */}
       <div
-        className="absolute inset-0 bg-foreground/40 backdrop-blur-[4px] data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0"
+        className="bg-foreground/40 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 absolute inset-0 backdrop-blur-[4px]"
         data-state={isOpen ? "open" : "closed"}
         onClick={onClose}
       />
@@ -49,34 +49,34 @@ export function Modal({
       {/* Modal */}
       <div
         className={cn(
-          "relative w-full rounded-2xl bg-card p-8 shadow-[0_8px_32px_rgba(59,35,20,0.12)] data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 duration-200 overflow-hidden max-h-[90vh]",
+          "bg-card data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 relative max-h-[90vh] w-full overflow-hidden rounded-2xl p-8 shadow-[0_8px_32px_rgba(59,35,20,0.12)] duration-200",
           maxWidth,
-          className
+          className,
         )}
         data-state={isOpen ? "open" : "closed"}
         onClick={(e) => e.stopPropagation()}
       >
         {/* Stripe */}
         {stripe && (
-          <div className="absolute top-0 left-0 right-0 h-1 flex">
-            <div className="flex-1 bg-ink-brown" />
-            <div className="flex-1 bg-ink-burnt" />
-            <div className="flex-1 bg-ink-orange" />
-            <div className="flex-1 bg-ink-amber" />
+          <div className="absolute top-0 right-0 left-0 flex h-1">
+            <div className="bg-stripe-brown flex-1" />
+            <div className="bg-stripe-burnt flex-1" />
+            <div className="bg-stripe-orange flex-1" />
+            <div className="bg-stripe-amber flex-1" />
           </div>
         )}
 
         {/* Header */}
-        <div className="flex items-start justify-between mb-4">
-          {(title || description) ? (
+        <div className="mb-4 flex items-start justify-between">
+          {title || description ? (
             <div className="text-left">
               {title && (
-                <h2 className="font-serif text-2xl font-[800] text-foreground">
+                <h2 className="text-foreground font-serif text-2xl font-[800]">
                   {title}
                 </h2>
               )}
               {description && (
-                <p className="text-sm text-muted-foreground mt-1 leading-relaxed">
+                <p className="text-muted-foreground mt-1 text-sm leading-relaxed">
                   {description}
                 </p>
               )}
@@ -86,14 +86,14 @@ export function Modal({
           )}
           <button
             onClick={onClose}
-            className="text-[24px] leading-none text-muted-foreground hover:text-foreground transition-colors -mr-1 -mt-1 p-1 cursor-pointer"
+            className="text-muted-foreground hover:text-foreground -mt-2.5 -mr-[15px] -mb-1.5 -ml-[11px] flex size-11 shrink-0 cursor-pointer items-center justify-center text-[24px] leading-none transition-colors"
             aria-label="Close"
           >
             ×
           </button>
         </div>
 
-        <div className="overflow-y-auto max-h-[calc(90vh-8rem)]">
+        <div className="max-h-[calc(90vh-8rem)] overflow-y-auto">
           {children}
         </div>
       </div>

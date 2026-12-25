@@ -2,6 +2,7 @@
 
 import { ExternalLink, Copy, Check } from "lucide-react";
 import { useState } from "react";
+import { resources } from "@/content/resources";
 
 export type Resource = {
   id?: string;
@@ -42,16 +43,16 @@ export function ResourceCard({
 
   return (
     <div
-      className={`group bg-card rounded-2xl border-[1.5px] border-border hover:-translate-y-1 hover:shadow-[0_12px_32px_rgba(59,35,20,0.1)] hover:border-primary transition-all ${className}`}
+      className={`bg-card border-border hover:border-primary rounded-2xl border-[1.5px] transition-colors ${className}`}
     >
       <div className="flex h-full flex-col p-7">
         {/* Title */}
-        <h3 className="font-serif text-[17px] font-bold mb-[6px]">
+        <h3 className="mb-[6px] font-serif text-[17px] font-bold">
           {resource.title}
         </h3>
 
         {/* Description */}
-        <p className="text-[13px] text-muted-foreground leading-[1.6]">
+        <p className="text-muted-foreground text-[13px] leading-[1.6]">
           {resource.description}
         </p>
 
@@ -60,7 +61,7 @@ export function ResourceCard({
         (resource.topics?.length ?? 0) > 0 ? (
           <div className="mt-3 flex flex-wrap items-center gap-[6px]">
             {resource.category && (
-              <span className="inline-block text-[11px] uppercase tracking-[1.5px] text-rust font-semibold px-2 py-[3px] bg-primary/8 rounded">
+              <span className="text-rust bg-primary/8 inline-block rounded px-2 py-[3px] text-[11px] font-semibold tracking-[1.5px] uppercase">
                 {resource.category}
               </span>
             )}
@@ -72,14 +73,14 @@ export function ResourceCard({
                     e.stopPropagation();
                     onTopicClick(t);
                   }}
-                  className="cursor-pointer text-[10px] text-muted-foreground bg-foreground/6 hover:bg-primary/15 hover:text-rust px-[7px] py-[2px] rounded-full font-mono transition-colors"
+                  className="text-muted-foreground bg-foreground/6 hover:bg-primary/15 hover:text-rust cursor-pointer rounded-full px-[7px] py-[2px] font-mono text-[10px] transition-colors"
                 >
                   {t}
                 </button>
               ) : (
                 <span
                   key={t}
-                  className="text-[10px] text-muted-foreground bg-foreground/6 px-[7px] py-[2px] rounded-full font-mono"
+                  className="text-muted-foreground bg-foreground/6 rounded-full px-[7px] py-[2px] font-mono text-[10px]"
                 >
                   {t}
                 </span>
@@ -92,19 +93,20 @@ export function ResourceCard({
         <div className="flex-1" />
 
         {/* URL bar */}
-        <div className="mt-4 pt-3 border-t border-border flex items-center justify-between gap-2">
+        <div className="border-border mt-4 flex items-center justify-between gap-2 border-t pt-3">
           <a
             href={resource.url}
             target="_blank"
             rel="noopener noreferrer"
-            className="truncate text-[12px] text-muted-foreground hover:text-rust transition-colors"
+            className="text-muted-foreground hover:text-rust truncate text-[12px] transition-colors"
           >
             {getDisplayUrl(resource.url)}
           </a>
-          <div className="flex items-center gap-1 shrink-0">
+          <div className="-my-[11px] -mr-[11px] flex shrink-0">
             <button
               onClick={() => copyToClipboard(resource.url)}
-              className="cursor-pointer p-1 text-muted-foreground hover:text-rust transition-colors rounded"
+              className="text-muted-foreground hover:text-rust flex size-11 cursor-pointer items-center justify-center transition-colors"
+              aria-label={`${resources.copyLink}: ${resource.title}`}
             >
               {copied ? (
                 <Check className="h-3.5 w-3.5 text-green-600" />
@@ -116,7 +118,8 @@ export function ResourceCard({
               href={resource.url}
               target="_blank"
               rel="noopener noreferrer"
-              className="p-1 text-muted-foreground hover:text-rust transition-colors"
+              className="text-muted-foreground hover:text-rust flex size-11 items-center justify-center transition-colors"
+              aria-label={`${resources.openLink}: ${resource.title}`}
             >
               <ExternalLink className="h-3.5 w-3.5" />
             </a>

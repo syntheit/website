@@ -1,24 +1,8 @@
-/* Full-strength inks. Use --stripe-* for anything the full/faded switch should
-   reach, --ink-* for a colour that always prints at full strength. */
 :root {
-  --ink-brown: #3B2314;
-  --ink-burnt: #D4581A;
-  --ink-orange: #E8941A;
-  --ink-amber: #E8C95A;
-}
-
-/* Faded is mixed into the background, not made transparent, so overlapping
-   stripes show no seams. */
-:root,
-[data-ink] {
-  --ink-mix: 28%;
-  --stripe-brown: color-mix(in srgb, var(--ink-brown) var(--ink-mix), var(--background));
-  --stripe-burnt: color-mix(in srgb, var(--ink-burnt) var(--ink-mix), var(--background));
-  --stripe-orange: color-mix(in srgb, var(--ink-orange) var(--ink-mix), var(--background));
-  --stripe-amber: color-mix(in srgb, var(--ink-amber) var(--ink-mix), var(--background));
-}
-[data-ink="full"] {
-  --ink-mix: 100%;
+  --stripe-brown: #3b2314;
+  --stripe-burnt: #d4581a;
+  --stripe-orange: #e8941a;
+  --stripe-amber: #e8c95a;
 }
 
 /* Sizes mirror SIZES in tokens.ts. --band is the width of all four stripes,

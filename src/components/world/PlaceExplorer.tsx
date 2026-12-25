@@ -162,7 +162,7 @@ export function PlaceExplorer({
   };
 
   return (
-    <div className="flex flex-col h-full bg-[#F5EBD9]">
+    <div className="flex h-full flex-col bg-[#F5EBD9]">
       <FilterChips
         allPlaces={allPlaces}
         filter={filter}
@@ -170,8 +170,8 @@ export function PlaceExplorer({
         hideCountry={isScoped}
       />
       {areaFilters && areaFilters.length > 0 && (
-        <div className="px-4 py-2 border-b border-[rgba(59,35,20,0.06)] flex flex-wrap items-center gap-2 bg-[#F5EBD9]">
-          <span className="text-[10px] uppercase tracking-[1.5px] text-[#7A5C42] font-semibold mr-1">
+        <div className="flex flex-wrap items-center gap-2 border-b border-[rgba(59,35,20,0.06)] bg-[#F5EBD9] px-4 py-2">
+          <span className="mr-1 text-[10px] font-semibold tracking-[1.5px] text-[#7A5C42] uppercase">
             {areaFilterLabel}
           </span>
           {areaFilters.map((a) => {
@@ -180,10 +180,10 @@ export function PlaceExplorer({
               <button
                 key={a.label}
                 onClick={() => handleAreaClick(a)}
-                className={`px-3 py-[4px] rounded-full text-[11px] font-medium font-sans transition-all cursor-pointer border-[1.5px] ${
+                className={`cursor-pointer rounded-full border-[1.5px] px-3 py-[4px] font-sans text-[11px] font-medium transition-all ${
                   isActive
-                    ? "bg-[#D4581A] text-white border-[#D4581A]"
-                    : "bg-transparent text-[#7A5C42] border-[rgba(59,35,20,0.15)] hover:border-[#D4581A] hover:text-[#D4581A]"
+                    ? "bg-rust border-rust text-white"
+                    : "border-[rgba(59,35,20,0.15)] bg-transparent text-[#7A5C42] hover:border-[#D4581A] hover:text-[#D4581A]"
                 }`}
               >
                 {a.label}
@@ -192,8 +192,8 @@ export function PlaceExplorer({
           })}
         </div>
       )}
-      <div className="flex flex-1 overflow-hidden relative">
-        <div className="hidden md:flex w-[380px] shrink-0 border-r-[1.5px] border-[rgba(59,35,20,0.08)] bg-[#F5EBD9] flex-col">
+      <div className="relative flex flex-1 overflow-hidden">
+        <div className="hidden w-[380px] shrink-0 flex-col border-r-[1.5px] border-[rgba(59,35,20,0.08)] bg-[#F5EBD9] md:flex">
           <PlaceList
             places={listPlaces}
             selectedId={selectedId}
@@ -201,7 +201,7 @@ export function PlaceExplorer({
             onHover={setHoveredId}
           />
         </div>
-        <div className="flex-1 relative">
+        <div className="relative flex-1">
           <PlaceMap
             ref={mapHandleRef}
             places={filtered}
@@ -214,7 +214,10 @@ export function PlaceExplorer({
           />
         </div>
         {selectedPlace && (
-          <PlaceDetail place={selectedPlace} onClose={() => setSelectedId(null)} />
+          <PlaceDetail
+            place={selectedPlace}
+            onClose={() => setSelectedId(null)}
+          />
         )}
       </div>
     </div>

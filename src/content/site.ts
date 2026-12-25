@@ -27,6 +27,9 @@ export const nav: TextLink[] = [
   { label: "Resources", href: "/resources" },
 ];
 
+/** Names for the phone menu's icon buttons. */
+export const menu = { open: "Open menu", close: "Close menu" };
+
 export interface ContactMethod extends TextLink {
   /** Shown on the page, and what the copy button copies. */
   value: string;

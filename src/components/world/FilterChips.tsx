@@ -26,7 +26,12 @@ const STATUS_OPTIONS: { value: PlaceFilter["status"]; label: string }[] = [
   { value: "favorite", label: "Favorites" },
 ];
 
-export function FilterChips({ allPlaces, filter, onChange, hideCountry }: Props) {
+export function FilterChips({
+  allPlaces,
+  filter,
+  onChange,
+  hideCountry,
+}: Props) {
   const [showAllCategories, setShowAllCategories] = useState(false);
 
   // Category chip counts reflect what each chip *would* select if clicked. So
@@ -84,20 +89,20 @@ export function FilterChips({ allPlaces, filter, onChange, hideCountry }: Props)
 
   return (
     <div className="border-b-[1.5px] border-[rgba(59,35,20,0.08)] bg-[#F5EBD9]">
-      <div className="px-4 py-3 flex flex-wrap items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2 px-4 py-3">
         {/* Search */}
         <div className="relative">
-          <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[#7A5C42] pointer-events-none" />
+          <Search className="pointer-events-none absolute top-1/2 left-2.5 h-3.5 w-3.5 -translate-y-1/2 text-[#7A5C42]" />
           <input
             type="text"
             value={filter.search ?? ""}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search places..."
-            className="pl-8 pr-3 py-[6px] w-[200px] bg-white/60 border-[1.5px] border-[rgba(59,35,20,0.1)] rounded-full text-[12px] text-[#3B2314] outline-none focus:border-[#D4581A] placeholder:text-[#7A5C42] font-sans"
+            className="w-[200px] rounded-full border-[1.5px] border-[rgba(59,35,20,0.1)] bg-white/60 py-[6px] pr-3 pl-8 font-sans text-[12px] text-[#3B2314] outline-none placeholder:text-[#7A5C42] focus:border-[#D4581A]"
           />
         </div>
 
-        <div className="h-5 w-px bg-[rgba(59,35,20,0.15)] mx-1" />
+        <div className="mx-1 h-5 w-px bg-[rgba(59,35,20,0.15)]" />
 
         {!hideCountry && (
           <>
@@ -114,7 +119,7 @@ export function FilterChips({ allPlaces, filter, onChange, hideCountry }: Props)
               searchable
               contentWidth={260}
             />
-            <div className="h-5 w-px bg-[rgba(59,35,20,0.15)] mx-1" />
+            <div className="mx-1 h-5 w-px bg-[rgba(59,35,20,0.15)]" />
           </>
         )}
 
@@ -123,10 +128,10 @@ export function FilterChips({ allPlaces, filter, onChange, hideCountry }: Props)
           <button
             key={s.value}
             onClick={() => setStatus(s.value)}
-            className={`px-3 py-[5px] rounded-full text-[12px] font-medium font-sans transition-all cursor-pointer border-[1.5px] ${
+            className={`cursor-pointer rounded-full border-[1.5px] px-3 py-[5px] font-sans text-[12px] font-medium transition-all ${
               filter.status === s.value
-                ? "bg-[#3B2314] text-[#F5EBD9] border-[#3B2314]"
-                : "bg-transparent text-[#7A5C42] border-[rgba(59,35,20,0.15)] hover:border-[#D4581A] hover:text-[#D4581A]"
+                ? "border-[#3B2314] bg-[#3B2314] text-[#F5EBD9]"
+                : "border-[rgba(59,35,20,0.15)] bg-transparent text-[#7A5C42] hover:border-[#D4581A] hover:text-[#D4581A]"
             }`}
           >
             {s.label}
@@ -135,10 +140,10 @@ export function FilterChips({ allPlaces, filter, onChange, hideCountry }: Props)
 
         {hasAny && (
           <>
-            <div className="h-5 w-px bg-[rgba(59,35,20,0.15)] mx-1" />
+            <div className="mx-1 h-5 w-px bg-[rgba(59,35,20,0.15)]" />
             <button
               onClick={() => onChange({})}
-              className="text-[11px] text-[#7A5C42] hover:text-[#D4581A] cursor-pointer flex items-center gap-1 px-2 py-1"
+              className="flex cursor-pointer items-center gap-1 px-2 py-1 text-[11px] text-[#7A5C42] hover:text-[#D4581A]"
             >
               <X className="h-3 w-3" />
               Clear
@@ -148,22 +153,26 @@ export function FilterChips({ allPlaces, filter, onChange, hideCountry }: Props)
       </div>
 
       {/* Category row */}
-      <div className="px-4 pb-3 flex flex-wrap items-center gap-2">
-        <span className="text-[10px] uppercase tracking-[1.5px] text-[#7A5C42] font-semibold mr-1">
+      <div className="flex flex-wrap items-center gap-2 px-4 pb-3">
+        <span className="mr-1 text-[10px] font-semibold tracking-[1.5px] text-[#7A5C42] uppercase">
           Category
         </span>
         {visibleCategories.map((c) => (
           <button
             key={c.slug}
             onClick={() => setCategory(c.slug)}
-            className={`px-3 py-[4px] rounded-full text-[11px] font-medium font-sans transition-all cursor-pointer border ${
+            className={`cursor-pointer rounded-full border px-3 py-[4px] font-sans text-[11px] font-medium transition-all ${
               filter.category === c.slug
-                ? "bg-[#D4581A] text-white border-[#D4581A]"
-                : "bg-transparent text-[#7A5C42] border-[rgba(59,35,20,0.15)] hover:border-[#D4581A] hover:text-[#D4581A]"
+                ? "bg-rust border-rust text-white"
+                : "border-[rgba(59,35,20,0.15)] bg-transparent text-[#7A5C42] hover:border-[#D4581A] hover:text-[#D4581A]"
             }`}
           >
             {categoryLabel(c.slug)}
-            <span className="ml-1 opacity-60 font-mono text-[10px]">
+            <span
+              className={`ml-1 font-mono text-[10px] ${
+                filter.category === c.slug ? "opacity-80" : "opacity-60"
+              }`}
+            >
               {c.count}
             </span>
           </button>
@@ -171,9 +180,11 @@ export function FilterChips({ allPlaces, filter, onChange, hideCountry }: Props)
         {sortedCategories.length > 8 && (
           <button
             onClick={() => setShowAllCategories(!showAllCategories)}
-            className="text-[11px] text-[#D4581A] hover:opacity-70 cursor-pointer font-medium"
+            className="cursor-pointer text-[11px] font-medium text-[#D4581A] hover:opacity-70"
           >
-            {showAllCategories ? "Show less" : `+${sortedCategories.length - 8} more`}
+            {showAllCategories
+              ? "Show less"
+              : `+${sortedCategories.length - 8} more`}
           </button>
         )}
       </div>

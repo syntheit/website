@@ -1,14 +1,14 @@
 # Design versions
 
-Dev only. The bar at the top of the page picks a version with `?v=a&ink=faded`.
-Production always renders "Now", the page in `src/app`.
+Dev only. The bar at the top of the page picks a version with `?v=1` or `?v=2`.
+"Now" is the page in `src/app`, and production always renders that.
 
 ## Add a page to a version
 
-1. Write the page in the version's folder, e.g. `src/versions/a/about.tsx`,
+1. Write the page in the version's folder, e.g. `src/versions/1/about.tsx`,
    with a default export. It can be a server or client component, and gets the
    same props as the real page.
-2. List it in `src/versions/a/index.ts`:
+2. List it in `src/versions/1/index.ts`:
 
    ```ts
    export const pages: VersionPages = {
@@ -26,38 +26,36 @@ how it looks, so all versions say the same thing.
 Keep everything a version needs in its own folder. Start a page from:
 
 ```tsx
-<main className="min-h-screen overflow-x-clip bg-background">
-  <Shell>
-    <Bend corner="br" className="absolute top-0 left-0 h-96" style={{ width: "var(--port)" }} />
+<Page>
+  <div className="relative">
+    <Turn corner="bl" className="top-0 h-[124px] md:h-[184px]" />
     <Navbar />
-    <section className="relative px-gutter">…</section>
-  </Shell>
-  <Footer />
-</main>
+    <h1 className={cn(h1, titleTop, "px-gutter relative")}>…</h1>
+  </div>
+  <section className="px-gutter relative">…</section>
+  <Footer from="right" />
+</Page>
 ```
 
-To carry on into an S-curve, overlap the straight parts and stop each `Bend`
-before the other one starts to curve:
-
-```tsx
-<Bend corner="br" className="absolute top-0 h-96"
-  style={{ left: "calc(var(--gutter) + var(--bend))", right: "calc(100% - var(--port))" }} />
-<Bend corner="tl" inner="amber" className="absolute left-gutter h-96"
-  style={{ top: "calc(24rem - var(--band))", right: "calc(100% - var(--port) + var(--bend))" }} />
-```
-
-- `Shell`: the 1400px container. Pad sections with `px-gutter`.
+- `Page`: the page with its 1400px `Shell`. Pad sections with `px-gutter`, and
+  leave `pr-(--clear)` where the line runs down the right.
+- `Turn`: a corner of the line at the port, beside Contact. Its other side runs
+  off the screen unless `style` stops it with `left` or `right`. `Straight` is
+  the line going straight down.
+- `Footer`: brings the line back in from the left or the right and out through the
+  bottom. Pick the side the line last left from.
+- `text-styles.ts`: class names for titles, body text, links and buttons.
 - `var(--port)`: distance from the left of the parent to the right edge of the
   stripes beside Contact. Works in `Shell` or in any full-width parent. To
   start stripes there, use `left: calc(var(--port) - var(--band))`.
-- `Bend`: one corner, stretched to fill its box. `--band` is the width of the
-  four stripes and `--bend` the outer radius of a corner.
+- `Bend`: one corner anywhere, stretched to fill its box. `--band` is the width
+  of the four stripes and `--bend` the outer radius of a corner. To carry on
+  into an S-curve, overlap the straight parts, stop each one before the other
+  starts to curve, and alternate `inner`.
 - `strandPath` / `bandPaths`: the same geometry as SVG paths, for diagrams.
   Colour them with `stroke-stripe-*` classes.
-- Ink: stripes follow the full/faded switch. `ink` on a `Bend`, or `data-ink`
-  on any wrapper, overrides it. The site default is `SITE_INK`.
 - Colours: `text-muted-foreground` for body text, `text-rust` for orange text.
-  `primary` is for fills only.
+  White or cream text goes on `bg-foreground` or `bg-rust`, not on `bg-primary`.
 
 ## Delete it all
 

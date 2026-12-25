@@ -23,15 +23,19 @@ export function ContactModal({ isOpen, onClose }: ContactModalProps) {
   };
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} title={contact.title} description={contact.intro} stripe>
+    <Modal
+      isOpen={isOpen}
+      onClose={onClose}
+      title={contact.title}
+      description={contact.intro}
+      stripe
+    >
       <div>
         {contact.methods.map((item, i) => (
           <div
             key={item.label}
             className={`flex items-center justify-between py-4 ${
-              i < contact.methods.length - 1
-                ? "border-b border-border"
-                : ""
+              i < contact.methods.length - 1 ? "border-border border-b" : ""
             }`}
           >
             <a
@@ -42,16 +46,16 @@ export function ContactModal({ isOpen, onClose }: ContactModalProps) {
               })}
               className="group min-w-0 flex-1"
             >
-              <span className="block font-serif text-base font-bold text-foreground">
+              <span className="text-foreground block font-serif text-base font-bold">
                 {item.label}
               </span>
-              <span className="block truncate text-[13px] text-muted-foreground group-hover:text-rust transition-colors">
+              <span className="text-muted-foreground group-hover:text-rust block truncate text-[13px] transition-colors">
                 {item.value}
               </span>
             </a>
             <button
               onClick={() => handleCopy(item.value, item.label)}
-              className="p-2 -mr-2 text-[13px] text-rust hover:text-foreground transition-colors cursor-pointer"
+              className="text-rust hover:text-foreground -my-0.5 -mr-2 min-h-11 cursor-pointer p-2 text-[13px] transition-colors"
               aria-label={`${contact.copy} ${item.label}`}
             >
               {copiedItem === item.label ? contact.copied : contact.copy}

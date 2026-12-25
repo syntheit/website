@@ -1,13 +1,18 @@
+import Image from "next/image";
+import type { CSSProperties } from "react";
+import { justify } from "@/components/photography/justify";
+import { Turn } from "@/components/stripes";
 import { Footer } from "@/components/ui/footer";
 import { Navbar } from "@/components/ui/navbar";
+import { Page } from "@/components/ui/page";
 import { RandomPhotoButton } from "@/components/ui/random-photo-button";
-import { Shell } from "@/components/ui/shell";
+import { SmartLink } from "@/components/ui/smart-link";
+import { button, h1, prose, titleTop } from "@/components/ui/text-styles";
 import { photos as content, photosMeta } from "@/content/photos";
 import { pageMetadata } from "@/lib/page-metadata";
 import { getPhotos } from "@/lib/photos";
+import { cn } from "@/lib/utils";
 import { versioned } from "@/versions";
-import Image from "next/image";
-import Link from "next/link";
 
 export const metadata = pageMetadata(photosMeta);
 
@@ -17,82 +22,85 @@ export const revalidate = 3600;
 
 async function PhotographyPage() {
   const photos = await getPhotos();
+  const ratios = photos.map((photo) => photo.width / photo.height);
+  const small = justify(ratios, 1.4, 1.6);
+  const medium = justify(ratios, 2.2, 3);
+  const large = justify(ratios, 3, 4);
 
   return (
-    <main className="flex flex-col min-h-screen bg-background">
-      <Navbar />
-
-      <Shell>
-        {/* Page Header */}
-        <div className="text-center pt-16 px-gutter pb-6">
-          <h1 className="font-serif text-4xl sm:text-[52px] font-black leading-[1.1] mb-4">
-            {content.title}
-          </h1>
-          <p className="text-base text-muted-foreground leading-[1.7] max-w-[520px] mx-auto">
+    <Page>
+      <div className="relative">
+        <Turn corner="bl" className="top-0 h-[124px] md:h-[184px]" />
+        <Navbar />
+        <div className={cn(titleTop, "px-gutter relative pb-8 md:pb-12")}>
+          <h1 className={h1}>{content.title}</h1>
+          <p className={cn(prose, "mt-4 max-w-[60vw] sm:max-w-none")}>
             {content.intro}
           </p>
+          <div className="mt-6 flex flex-wrap gap-2.5">
+            <SmartLink link={content.profile} className={button} />
+            <RandomPhotoButton photos={photos} />
+          </div>
         </div>
+      </div>
 
-        {/* Links Row */}
-        <div className="flex flex-wrap justify-center items-center gap-3 px-gutter pt-6 pb-12">
-          <Link
-            href={content.profile.href}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="whitespace-nowrap px-5 py-2.5 border-[1.5px] border-foreground rounded-full text-foreground text-[13px] font-medium hover:bg-foreground hover:text-card transition-all duration-200"
-          >
-            {content.profile.label}
-          </Link>
-          <RandomPhotoButton photos={photos} />
-        </div>
-
-        {/* Photo Gallery */}
-        <section className="px-gutter pb-12">
-          <div className="columns-1 sm:columns-2 lg:columns-3 gap-4">
-            {photos.map((photo) => (
+      <ul className="md:px-gutter flex flex-wrap gap-x-(--gap) gap-y-6 [--gap:4px] md:gap-y-8 md:[--gap:16px]">
+        {photos.map((photo, i) => {
+          const caption = photo.location ?? photo.description;
+          const s = small[i]!;
+          const m = medium[i]!;
+          const l = large[i]!;
+          return (
+            <li
+              key={photo.id}
+              className="w-[calc((100%-var(--sg)*var(--gap))*var(--s)-0.05px)] md:w-[calc((100%-var(--mg)*var(--gap))*var(--m)-0.05px)] lg:w-[calc((100%-var(--lg)*var(--gap))*var(--l)-0.05px)]"
+              style={
+                {
+                  "--s": s.share,
+                  "--sg": s.gaps,
+                  "--m": m.share,
+                  "--mg": m.gaps,
+                  "--l": l.share,
+                  "--lg": l.gaps,
+                } as CSSProperties
+              }
+            >
               <a
-                key={photo.id}
                 href={photo.pexels_url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="block break-inside-avoid mb-4 rounded-xl overflow-hidden relative group bg-card"
+                title={content.viewPhoto}
+                className="group block"
               >
                 <Image
                   src={photo.image_url}
-                  alt={photo.description?.trim() ? photo.description : photo.location ?? `Pexels photo ${photo.id}`}
+                  alt={photo.description.trim() || content.viewPhoto}
                   width={photo.width}
                   height={photo.height}
-                  className="w-full block h-auto"
-                  sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                  className="bg-card block h-auto w-full"
+                  sizes={`(min-width: 1024px) ${Math.ceil(l.share * 90)}vw, (min-width: 768px) ${Math.ceil(m.share * 90)}vw, ${Math.ceil(s.share * 100)}vw`}
+                  loading={i < 3 ? "eager" : "lazy"}
                 />
-                {/* Touch screens can't hover, so captions stay on there. */}
-                <div
-                  className={`absolute inset-x-0 bottom-0 h-[60%] bg-gradient-to-t from-[rgba(59,35,20,0.55)] to-transparent transition-opacity duration-[250ms] pointer-events-none pointer-fine:opacity-0 group-hover:opacity-100 ${
-                    photo.location ? "" : "opacity-0"
-                  }`}
-                />
-                <div
-                  className={`absolute inset-x-4 bottom-4 z-10 flex items-end justify-between gap-3 text-white font-medium [text-shadow:0_1px_3px_rgba(0,0,0,0.45)] transition-opacity duration-[250ms] pointer-fine:opacity-0 group-hover:opacity-100 ${
-                    photo.location ? "" : "opacity-0"
-                  }`}
-                >
-                  <span className="text-xs">
-                    {photo.location ?? content.viewPhoto}
+                {caption && (
+                  <span
+                    className={cn(
+                      "text-muted-foreground group-hover:text-rust mt-2 block pr-3 text-[14px] leading-[1.4] text-pretty transition-colors md:px-0",
+                      s.first ? "pl-gutter" : "pl-2",
+                    )}
+                  >
+                    {caption}
                   </span>
-                  {photo.location && (
-                    <span className="hidden pointer-fine:inline text-[11px] text-white/85 whitespace-nowrap">
-                      {content.viewPhoto}
-                    </span>
-                  )}
-                </div>
+                )}
               </a>
-            ))}
-          </div>
-        </section>
-      </Shell>
+            </li>
+          );
+        })}
+      </ul>
 
-      <Footer />
-    </main>
+      <div className="pt-16">
+        <Footer from="right" />
+      </div>
+    </Page>
   );
 }
 

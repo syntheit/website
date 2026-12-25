@@ -4,10 +4,8 @@ import { Slot } from "./slot";
 import { VERSIONS, isVersion, type Version } from "./versions";
 
 const loaders: Record<Version, () => Promise<{ pages: VersionPages }>> = {
-  a: () => import("../a"),
-  b: () => import("../b"),
-  c: () => import("../c"),
-  d: () => import("../d"),
+  "1": () => import("../1"),
+  "2": () => import("../2"),
 };
 
 export async function loadPage<K extends PageName>(

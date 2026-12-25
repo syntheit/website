@@ -1,65 +1,84 @@
 import Link from "next/link";
-import { Footer } from "@/components/ui/footer";
+import { STRIPES } from "@/components/stripes";
+import { FooterText } from "@/components/ui/footer";
 import { Navbar } from "@/components/ui/navbar";
+import { Shell } from "@/components/ui/shell";
+import { button } from "@/components/ui/text-styles";
 import { notFound } from "@/content/site";
 import { versionedSlot } from "@/versions";
 
-function NotFound() {
+/** The line closed on itself, drawn in the units of the 4s beside it. */
+function Loop() {
   return (
-    <main className="flex flex-col min-h-screen bg-background">
-      <Navbar />
+    <svg
+      aria-hidden
+      viewBox="0 0 254 326"
+      className="-ml-[0.022em] h-[0.735em] shrink-0 fill-none"
+      strokeWidth={14}
+    >
+      {STRIPES.map((stripe, lane) => {
+        const inset = 7 + lane * 20;
+        return (
+          <rect
+            key={stripe}
+            x={inset}
+            y={inset}
+            width={254 - 2 * inset}
+            height={326 - 2 * inset}
+            rx={127 - inset}
+            pathLength={1}
+            className="animate-[loop_1.4s_ease-in-out] motion-reduce:animate-none"
+            style={{ stroke: `var(--stripe-${stripe})` }}
+          />
+        );
+      })}
+    </svg>
+  );
+}
 
-      <div className="flex flex-1 justify-center items-center px-gutter">
-        <div className="flex w-full flex-col items-center gap-6 text-center">
-          {/* 404 */}
-          <h1 className="font-serif font-black text-[120px] leading-none tracking-tight">
-            {[...notFound.code].map((digit, i) => (
-              <span key={i} className={i === 1 ? "text-rust" : "text-foreground"}>
-                {digit}
-              </span>
-            ))}
+/**
+ * The one page the line doesn't run through: here it has closed into the 0 and
+ * goes nowhere.
+ */
+function NotFoundPage() {
+  const [first, , last] = notFound.code;
+  return (
+    <main className="bg-background min-h-screen overflow-x-clip">
+      <style>{`@keyframes loop { from { stroke-dasharray: 0 1 } to { stroke-dasharray: 1 0 } }`}</style>
+      <Shell className="flex min-h-screen flex-col">
+        <Navbar />
+        <div className="px-gutter grow pt-10 pb-10 md:pt-14">
+          <h1>
+            <span className="sr-only">{notFound.code}</span>
+            <span
+              aria-hidden
+              className="flex items-baseline gap-[0.03em] font-serif text-[min(calc((100vw-2*var(--gutter))/1.83),calc(1288px/1.83),80svh)] leading-[0.75] font-black"
+            >
+              {first}
+              <Loop />
+              {last}
+            </span>
           </h1>
-
-          {/* Subtitle */}
-          <h2 className="font-serif text-[32px] font-extrabold text-foreground">
+          <h2 className="mt-12 font-serif text-[32px] leading-[1.1] font-extrabold tracking-tight md:text-[40px]">
             {notFound.title}
           </h2>
-
-          {/* Description */}
-          <p className="text-base text-muted-foreground max-w-md">
+          <p className="text-muted-foreground mt-3 text-[17px] leading-[1.7]">
             {notFound.text}
           </p>
-
-          {/* Buttons */}
-          <div className="flex gap-3">
-            {notFound.links.map((link, i) => (
-              <Link
-                key={link.href}
-                href={link.href}
-                className={`px-6 py-2.5 rounded-full border-[1.5px] border-foreground font-medium text-sm transition-opacity ${
-                  i === 0
-                    ? "bg-foreground text-primary-foreground hover:opacity-90"
-                    : "text-foreground hover:opacity-70"
-                }`}
-              >
+          <div className="mt-6 flex gap-2.5">
+            {notFound.links.map((link) => (
+              <Link key={link.href} href={link.href} className={button}>
                 {link.label}
               </Link>
             ))}
           </div>
-
-          {/* Stripe */}
-          <div className="flex gap-[3px] h-[6px] w-[400px] max-w-full mt-4">
-            <div className="flex-1 rounded-full bg-ink-brown" />
-            <div className="flex-1 rounded-full bg-ink-burnt" />
-            <div className="flex-1 rounded-full bg-ink-orange" />
-            <div className="flex-1 rounded-full bg-ink-amber" />
-          </div>
         </div>
-      </div>
-
-      <Footer />
+        <footer className="px-gutter pt-10 pb-12">
+          <FooterText />
+        </footer>
+      </Shell>
     </main>
   );
 }
 
-export default versionedSlot("notFound", NotFound);
+export default versionedSlot("notFound", NotFoundPage);

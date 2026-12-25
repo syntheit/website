@@ -16,9 +16,7 @@ function pickRandom(photos: Photo[], excludeId?: number): Photo | null {
   // Avoid immediately repeating the previously shown photo so "Another"
   // always changes something.
   const pool =
-    excludeId !== undefined
-      ? photos.filter((p) => p.id !== excludeId)
-      : photos;
+    excludeId !== undefined ? photos.filter((p) => p.id !== excludeId) : photos;
   const idx = Math.floor(Math.random() * pool.length);
   return pool[idx] ?? null;
 }
@@ -45,7 +43,7 @@ export function RandomPhotoButton({ photos }: Props) {
       <button
         onClick={open}
         disabled={photos.length === 0}
-        className="cursor-pointer whitespace-nowrap px-5 py-2.5 bg-primary text-white border-[1.5px] border-primary rounded-full text-[13px] font-medium hover:bg-rust hover:border-rust transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
+        className="bg-foreground border-foreground hover:bg-rust hover:border-rust min-h-11 cursor-pointer rounded-full border-[1.5px] px-5 py-2.5 text-[13px] font-medium whitespace-nowrap text-white transition-all duration-200 disabled:cursor-not-allowed disabled:opacity-50"
       >
         {content.random}
       </button>
@@ -58,7 +56,7 @@ export function RandomPhotoButton({ photos }: Props) {
       >
         {current && (
           <div className="flex flex-col gap-4">
-            <div className="relative w-full overflow-hidden rounded-xl bg-foreground/6">
+            <div className="bg-foreground/6 relative w-full overflow-hidden rounded-xl">
               <Image
                 key={current.id}
                 src={current.image_url}
@@ -69,16 +67,16 @@ export function RandomPhotoButton({ photos }: Props) {
                 }
                 width={current.width}
                 height={current.height}
-                className="w-full h-auto block"
+                className="block h-auto w-full"
                 sizes="(max-width: 768px) 100vw, 768px"
                 priority
               />
             </div>
 
-            <div className="flex items-end justify-between gap-4 flex-wrap">
+            <div className="flex flex-wrap items-end justify-between gap-4">
               <div className="min-w-0 flex-1">
                 {caption && (
-                  <p className="font-serif text-[15px] text-foreground leading-snug">
+                  <p className="text-foreground font-serif text-[15px] leading-snug">
                     {caption}
                   </p>
                 )}
@@ -86,14 +84,14 @@ export function RandomPhotoButton({ photos }: Props) {
                   href={current.pexels_url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-block mt-1 text-[12px] font-mono text-rust hover:underline"
+                  className="text-rust mt-1 inline-block font-mono text-[12px] hover:underline"
                 >
                   {content.viewPhoto}
                 </a>
               </div>
               <button
                 onClick={reroll}
-                className="cursor-pointer shrink-0 px-4 py-2 bg-primary text-white border-[1.5px] border-primary rounded-full text-[13px] font-medium hover:bg-rust hover:border-rust transition-colors"
+                className="bg-foreground border-foreground hover:bg-rust hover:border-rust min-h-11 shrink-0 cursor-pointer rounded-full border-[1.5px] px-4 py-2 text-[13px] font-medium text-white transition-colors"
               >
                 {content.another}
               </button>

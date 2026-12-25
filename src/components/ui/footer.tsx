@@ -1,38 +1,64 @@
 import Link from "next/link";
+import { Turn } from "@/components/stripes";
+import { SmartLink } from "@/components/ui/smart-link";
 import { footer, site } from "@/content/site";
+import { cn } from "@/lib/utils";
 
-export function Footer() {
+/** The end of a page: the line comes back in and leaves through the bottom. */
+export function Footer({
+  from,
+  left,
+  straightFromLg = false,
+}: {
+  /** The side the line comes back in from. */
+  from: "left" | "right";
+  /** Where the horizontal starts, if not at the edge of the screen. */
+  left?: string;
+  /** From 1024px up the line is already at the port above the footer. */
+  straightFromLg?: boolean;
+}) {
   return (
-    <footer className="mx-auto w-full max-w-shell px-gutter pt-12 pb-10 flex flex-wrap justify-between items-end gap-x-10 gap-y-6">
-      <div>
-        <div className="font-serif text-lg font-extrabold text-foreground">
-          {site.name}
-        </div>
-        <div className="text-[13px] text-muted-foreground mt-[6px]">
-          {site.place}
-        </div>
-        <Link
-          href={footer.hosting.href}
-          className="inline-block text-[13px] text-muted-foreground hover:text-rust transition-colors mt-[6px]"
-        >
-          {footer.hosting.label}
-        </Link>
+    <footer
+      className={cn(
+        "pl-gutter relative mt-auto pr-(--clear) pb-12",
+        from === "left"
+          ? "pt-[calc(var(--band)+2.5rem)] md:pt-[calc(var(--band)+4rem)]"
+          : "pt-24 md:pt-32",
+        straightFromLg && "lg:pt-24",
+      )}
+    >
+      <Turn
+        corner={from === "left" ? "tr" : "tl"}
+        className={cn("inset-y-0", straightFromLg && "lg:hidden")}
+        style={left ? { left } : undefined}
+      />
+      <FooterText />
+    </footer>
+  );
+}
+
+export function FooterText() {
+  return (
+    <div className="text-muted-foreground relative pr-3 text-[14px]">
+      <div className="text-foreground font-serif text-xl font-extrabold">
+        {site.name}
       </div>
-      <div className="flex flex-wrap gap-x-5 gap-y-2">
+      <div className="mt-1.5">{site.place}</div>
+      <Link
+        href={footer.hosting.href}
+        className="hover:text-rust inline-block py-3 transition-colors sm:py-1.5"
+      >
+        {footer.hosting.label}
+      </Link>
+      <div className="mt-3 grid w-fit grid-cols-2 gap-x-8 sm:flex sm:gap-x-6">
         {footer.links.map((link) => (
-          <a
+          <SmartLink
             key={link.href}
-            href={link.href}
-            {...(link.href.startsWith("http") && {
-              target: "_blank",
-              rel: "noopener noreferrer",
-            })}
-            className="text-[13px] text-muted-foreground hover:text-rust transition-colors"
-          >
-            {link.label}
-          </a>
+            link={link}
+            className="hover:text-rust py-3 transition-colors sm:py-1.5"
+          />
         ))}
       </div>
-    </footer>
+    </div>
   );
 }

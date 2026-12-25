@@ -9,7 +9,9 @@ interface RandomResourceSelectorProps {
   allResources: Resource[];
 }
 
-export function RandomResourceSelector({ allResources }: RandomResourceSelectorProps) {
+export function RandomResourceSelector({
+  allResources,
+}: RandomResourceSelectorProps) {
   const [isRolling, setIsRolling] = useState(false);
   const [randomResource, setRandomResource] = useState<Resource | null>(null);
   const [showResult, setShowResult] = useState(false);
@@ -40,7 +42,7 @@ export function RandomResourceSelector({ allResources }: RandomResourceSelectorP
       <button
         onClick={rollRandomResource}
         disabled={isRolling}
-        className="cursor-pointer shrink-0 bg-primary text-white rounded-full px-6 py-3 text-[13px] font-semibold hover:bg-rust transition-colors disabled:opacity-70 disabled:cursor-not-allowed whitespace-nowrap sm:w-auto w-full"
+        className="bg-foreground hover:bg-rust w-full shrink-0 cursor-pointer rounded-full px-6 py-3 text-[13px] font-semibold whitespace-nowrap text-white transition-colors disabled:cursor-not-allowed disabled:opacity-70 sm:w-auto"
       >
         {isRolling
           ? resources.random.rolling
@@ -50,7 +52,7 @@ export function RandomResourceSelector({ allResources }: RandomResourceSelectorP
       </button>
 
       {showResult && randomResource && (
-        <div className="w-full mt-4 duration-500 animate-in slide-in-from-bottom-4">
+        <div className="animate-in slide-in-from-bottom-4 mt-4 w-full duration-500">
           <div className="mx-auto max-w-md">
             <ResourceCard resource={randomResource} />
           </div>
