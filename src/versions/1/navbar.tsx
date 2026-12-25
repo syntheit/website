@@ -5,22 +5,28 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { contact, menu, nav, site } from "@/content/site";
+import { leaveOverlay } from "@/hooks/use-back-to-close";
 import { cn } from "@/lib/utils";
 import { Contact } from "./contact";
 import { FIELDS } from "./fields";
 import { labels } from "./labels";
 import { Popup, PopupClose } from "./popup";
 
+/** Stops growing before it would reach the stripes. */
 const NAME =
-  "-my-1.5 py-1.5 font-serif text-[22px] font-extrabold tracking-tight";
+  "-my-1.5 py-1.5 font-serif text-[min(1.375rem,calc((100vw-var(--gutter)-var(--port-inset)-var(--band)-8px)/6.4))] font-extrabold tracking-tight";
 /** Seven of these fill a phone screen, however tall it is. */
 const PAGE_NAME =
-  "font-serif text-[clamp(28px,5.6svh,min(48px,12vw))] leading-[1.1] font-black tracking-tight";
+  "font-serif text-[clamp(1.75rem,5.6svh,min(3rem,12vw))] leading-[1.1] font-black tracking-tight";
 
 export function Navbar({ className }: { className?: string }) {
   const [open, setOpen] = useState<"menu" | "contact" | null>(null);
   const pathname = usePathname();
   const close = () => setOpen(null);
+  const follow = () => {
+    leaveOverlay();
+    close();
+  };
   const isActive = (href: string) =>
     pathname === href || pathname.startsWith(`${href}/`);
 
@@ -35,6 +41,7 @@ export function Navbar({ className }: { className?: string }) {
         {/* On the home page the title already says it. */}
         <Link
           href="/"
+          data-title
           className={cn(
             NAME,
             "transition-opacity hover:opacity-80",
@@ -44,14 +51,14 @@ export function Navbar({ className }: { className?: string }) {
           {site.name}
         </Link>
 
-        <ul className="absolute left-1/2 hidden -translate-x-1/2 items-center gap-7 lg:flex">
+        <ul className="absolute left-1/2 hidden -translate-x-1/2 items-center gap-7 whitespace-nowrap lg:flex">
           {nav.map((item) => (
             <li key={item.href}>
               <Link
                 href={item.href}
                 aria-current={isActive(item.href) ? "page" : undefined}
                 className={cn(
-                  "hover:text-rust text-sm font-medium transition-colors",
+                  "hover:text-rust relative text-sm font-medium transition-colors after:absolute after:-inset-x-3 after:-inset-y-3.5",
                   isActive(item.href) ? "text-rust" : "text-muted-foreground",
                 )}
               >
@@ -66,7 +73,7 @@ export function Navbar({ className }: { className?: string }) {
             type="button"
             aria-haspopup="dialog"
             onClick={() => setOpen("contact")}
-            className="bg-foreground text-card hover:bg-rust relative hidden cursor-pointer rounded-full px-[22px] py-2 text-[13px] font-semibold transition-colors after:absolute after:-inset-1 sm:block"
+            className="bg-foreground text-card hover:bg-rust relative hidden cursor-pointer rounded-full px-[22px] py-2 text-[0.8125rem] font-semibold transition-colors after:absolute after:-inset-1 sm:block"
           >
             {contact.button}
           </button>
@@ -88,9 +95,14 @@ export function Navbar({ className }: { className?: string }) {
         label={labels.menu}
         className="ml-auto flex min-h-full flex-col sm:mb-auto sm:min-h-0 sm:w-[420px] sm:overflow-hidden sm:rounded-bl-(--bend)"
       >
-        <div className={cn(FIELDS.brown, "px-gutter grow pt-7 pb-6 sm:pb-10")}>
+        <div
+          className={cn(
+            FIELDS.brown,
+            "px-gutter grow pt-[calc(1.75rem+env(safe-area-inset-top,0px))] pb-6 sm:pb-10",
+          )}
+        >
           <div className="flex items-center justify-between">
-            <Link href="/" onClick={close} className={NAME}>
+            <Link href="/" data-title replace onClick={follow} className={NAME}>
               {site.name}
             </Link>
             <PopupClose label={menu.close} onClose={close} />
@@ -102,11 +114,12 @@ export function Navbar({ className }: { className?: string }) {
                   <Link
                     href={item.href}
                     data-title
-                    onClick={close}
+                    replace
+                    onClick={follow}
                     aria-current={isActive(item.href) ? "page" : undefined}
                     className={cn(
                       PAGE_NAME,
-                      "decoration-stripe-orange block py-[max(6px,1.1svh)] decoration-[3px] underline-offset-[7px] hover:underline",
+                      "decoration-stripe-orange flex min-h-11 items-center py-[max(6px,1.1svh)] decoration-[3px] underline-offset-[7px] hover:underline",
                       isActive(item.href) && "underline",
                     )}
                   >
@@ -124,7 +137,7 @@ export function Navbar({ className }: { className?: string }) {
           className={cn(
             FIELDS.burnt,
             PAGE_NAME,
-            "px-gutter cursor-pointer py-[max(14px,3svh)] text-left outline-offset-[-6px]! hover:underline sm:hidden",
+            "px-gutter cursor-pointer pt-[max(14px,3svh)] pb-[calc(max(14px,3svh)+env(safe-area-inset-bottom,0px))] text-left outline-offset-[-6px]! hover:underline sm:hidden",
           )}
         >
           {contact.button}

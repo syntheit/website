@@ -1,9 +1,10 @@
 import type { CSSProperties } from "react";
-import { h2 } from "@/components/ui/text-styles";
+
 import { work, type Job } from "@/content/work";
 import { cn } from "@/lib/utils";
 import { FIELDS, type FieldColor } from "./fields";
 import "./jobs.css";
+import { h2 } from "./text-styles";
 
 /** In the order of `work.jobs`: the four stripes. */
 const COLORS: FieldColor[] = ["burnt", "brown", "orange", "amber"];
@@ -65,14 +66,14 @@ function Row({
   return (
     <div className="job-row">
       <div>
-        <h3 className="font-serif text-[21px] leading-[1.2] font-bold text-balance md:text-[23px]">
+        <h3 className="font-serif text-[min(1.3125rem,8vw)] leading-[1.2] font-bold text-balance md:text-[1.4375rem]">
           {place}
         </h3>
-        <p className="mt-1 flex flex-wrap gap-x-3 text-[16px] leading-[1.5]">
+        <p className="mt-1 flex flex-wrap gap-x-3 text-[1rem] leading-[1.5]">
           <span className="font-medium">{role}</span>
           <span className="text-muted-foreground">{when}</span>
         </p>
-        <p className="text-muted-foreground text-[16px] leading-[1.5] text-pretty">
+        <p className="text-muted-foreground text-[1rem] leading-[1.5] text-pretty">
           {line}
         </p>
       </div>
@@ -101,7 +102,7 @@ export function Jobs() {
   const { education } = work;
   return (
     <>
-      <h2 className={cn(h2, "max-md:text-[min(32px,8.7vw)]")}>
+      <h2 className={cn(h2, "max-md:text-[min(2rem,8.7vw)]")}>
         {work.jobsTitle}
       </h2>
       <div aria-hidden className="job-row pt-7">

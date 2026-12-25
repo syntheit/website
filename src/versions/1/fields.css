@@ -18,13 +18,16 @@ h2:not([data-grows]),
   text-size-adjust: 100%;
 }
 
+figcaption {
+  overflow-wrap: anywhere;
+}
+
 [data-field] :focus-visible:not([tabindex="-1"]) {
   outline: 2px solid currentColor !important;
   outline-offset: 4px;
 }
 
 /* Focused by the page itself, so that reading starts there. */
-.popup > div,
 [data-focus-start] {
   outline-width: 0 !important;
 }
@@ -41,15 +44,16 @@ h2:not([data-grows]),
   padding: 0;
   border: 0;
   overflow: hidden auto;
-  overscroll-behavior: contain;
   background: color-mix(in srgb, var(--background) 90%, transparent);
   color: var(--foreground);
 }
+/* Keeps the scrollbar's space, so the page doesn't move sideways. The pages
+   with a footer are the ones that scroll. */
+html:has(.popup:modal):has(footer) {
+  scrollbar-gutter: stable;
+}
 .popup::backdrop {
   background: transparent;
-}
-:root:has(.popup[open]) {
-  overflow: hidden;
 }
 @media (prefers-reduced-motion: no-preference) {
   .popup[open] {
@@ -63,8 +67,24 @@ h2:not([data-grows]),
 }
 
 /* Resources: the categories stacked up, see Wall. */
-.slab {
-  min-height: max(44px, var(--count) * 0.5px);
+@media (width < 64rem) {
+  .slab {
+    /* Half a row, or all of it if it's alone or the text is too big to share. */
+    flex: 1 1 50%;
+    min-height: max(44px, var(--count) * 0.25px);
+    padding-inline: var(--gutter) 8px;
+  }
+  .slab + .slab {
+    padding-left: 8px;
+  }
+}
+/* Too narrow for two at the browser's font size. */
+@media (width < 18em) {
+  .slab,
+  .slab + .slab {
+    flex-basis: 100%;
+    padding-left: var(--gutter);
+  }
 }
 @media (min-width: 64rem) {
   .wall {
@@ -76,5 +96,10 @@ h2:not([data-grows]),
     flex: var(--count) 0 0;
     padding-left: calc(var(--bleed) + var(--gutter));
     min-height: 32px;
+  }
+}
+@media (min-width: 64rem) and (pointer: coarse) {
+  .slab {
+    min-height: 44px;
   }
 }

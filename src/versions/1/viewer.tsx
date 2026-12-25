@@ -10,12 +10,6 @@ import { labels } from "./labels";
 import { PexelsImage } from "./pexels-image";
 import { Popup, PopupClose } from "./popup";
 
-/** The thumbnail on the page; some photos sit elsewhere on phones. */
-const onPage = (id: number) =>
-  [...document.querySelectorAll<HTMLElement>(`[data-photo="${id}"]`)].find(
-    (element) => element.offsetParent,
-  );
-
 /**
  * The photos side by side in a strip that snaps, so swiping is the browser's
  * own. Only the one on screen and its neighbours are loaded.
@@ -59,11 +53,6 @@ export function Viewer({
     return () => {
       window.removeEventListener("keydown", onKey);
       window.removeEventListener("resize", onResize);
-      // Back on the page at the photo that was open last.
-      const shown = photos[index.current];
-      requestAnimationFrame(() => {
-        if (shown && index.current !== start) onPage(shown.id)?.focus();
-      });
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- only on opening
   }, [start]);
@@ -76,13 +65,13 @@ export function Viewer({
       open={isOpen}
       onClose={onClose}
       label={content.title}
-      className={cn(FIELDS.brown, "h-full min-h-[300px]")}
+      className={cn(FIELDS.brown, "h-full")}
     >
       <div className="flex h-full flex-col">
-        <div className="flex shrink-0 items-start justify-between gap-6 px-5 pt-5 pb-3 md:px-8">
+        <div className="px-gutter short:pt-3 flex shrink-0 items-start justify-between gap-6 pt-[calc(1.25rem+env(safe-area-inset-top,0px))] pb-3">
           <p
             aria-live="polite"
-            className="min-h-[2.8em] text-[16px] leading-[1.4]"
+            className="min-h-[2.8em] text-[1rem] leading-[1.4]"
           >
             {photo?.location && (
               <span className="block font-medium">{photo.location}</span>
@@ -122,13 +111,13 @@ export function Viewer({
             </div>
           ))}
         </div>
-        <div className="flex shrink-0 items-center justify-between gap-4 px-5 py-2 md:px-8 md:py-3">
+        <div className="px-gutter flex shrink-0 items-center justify-between gap-4 pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom,0px))]">
           {photo && (
             <a
               href={photo.pexels_url}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex min-h-11 items-center text-[16px] font-medium underline decoration-1 underline-offset-4 hover:decoration-2"
+              className="flex min-h-11 items-center text-[1rem] font-medium underline decoration-1 underline-offset-4 hover:decoration-2"
             >
               {content.viewPhoto}
             </a>

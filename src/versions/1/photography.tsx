@@ -1,5 +1,5 @@
 import { Turn } from "@/components/stripes";
-import { Footer } from "./footer";
+import { Footer } from "@/components/ui/footer";
 import { Page } from "@/components/ui/page";
 import { SmartLink } from "@/components/ui/smart-link";
 import { button, h1, prose, titleTop } from "@/components/ui/text-styles";
@@ -34,7 +34,10 @@ export default async function PhotographyPage() {
     <Page>
       <Gallery photos={[...placed, ...rest, ...nights]}>
         <div className="relative">
-          <Turn corner="bl" className="top-0 h-[124px] md:h-[184px]" />
+          <Turn
+            corner="bl"
+            className="top-0 h-[calc(5.4375rem+var(--band))] md:h-[calc(6.875rem+var(--band))]"
+          />
           <Navbar />
           <div className={cn(titleTop, "px-gutter relative pb-9 md:pb-12")}>
             <h1 className={h1}>{content.title}</h1>
@@ -127,7 +130,7 @@ export default async function PhotographyPage() {
             <div
               className={cn(
                 GRID,
-                "max-w-shell md:px-gutter mx-auto items-end gap-y-10 px-4 pt-16 pb-8 md:py-24",
+                "max-w-shell md:px-gutter mx-auto items-end gap-y-10 px-[calc(var(--gutter)-16px)] pt-16 pb-8 md:py-24",
               )}
             >
               <Frame
@@ -151,7 +154,7 @@ export default async function PhotographyPage() {
             />
           </div>
 
-          <div className="md:px-gutter grid gap-y-12 md:grid-cols-[615fr_657fr] md:gap-x-4">
+          <div className="md:px-gutter grid grid-cols-1 gap-y-12 md:grid-cols-[615fr_657fr] md:gap-x-4">
             <Frame
               id={P.sunset}
               sizes="(min-width: 768px) 45vw, 1px"
@@ -185,7 +188,7 @@ export default async function PhotographyPage() {
             />
           </div>
 
-          <div className="md:px-gutter grid gap-y-12 md:grid-cols-[880fr_392fr] md:gap-x-4">
+          <div className="md:px-gutter grid grid-cols-1 gap-y-12 md:grid-cols-[880fr_392fr] md:gap-x-4">
             <Frame
               id={P.workers}
               sizes="(min-width: 768px) 62vw, 100vw"
@@ -208,7 +211,7 @@ export default async function PhotographyPage() {
           </div>
 
           {rest.length > 0 && (
-            <div className="px-gutter grid items-end gap-8 md:grid-cols-2">
+            <div className="px-gutter grid grid-cols-1 items-end gap-8 md:grid-cols-2">
               {rest.map((photo) => (
                 <Frame
                   key={photo.id}
@@ -227,7 +230,7 @@ export default async function PhotographyPage() {
             <div
               className={cn(
                 GRID,
-                "max-w-shell md:px-gutter mx-auto gap-y-10 px-4 pt-16 pb-10 md:gap-y-20 md:py-24",
+                "max-w-shell md:px-gutter mx-auto gap-y-10 px-[calc(var(--gutter)-16px)] pt-16 pb-10 md:gap-y-20 md:py-24",
               )}
             >
               <Frame

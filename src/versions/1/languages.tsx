@@ -1,9 +1,9 @@
 import { Strands, StrandsExit } from "@/components/languages/strands";
 import { Turn } from "@/components/stripes";
-import { Footer } from "./footer";
+import { Footer } from "@/components/ui/footer";
 import { Page } from "@/components/ui/page";
 import { SmartLink } from "@/components/ui/smart-link";
-import { h1, h2, prose, titleTop } from "@/components/ui/text-styles";
+import { h1, prose, titleTop } from "@/components/ui/text-styles";
 import {
   languages,
   type Language,
@@ -14,6 +14,7 @@ import type { TextSection } from "@/content/types";
 import { cn } from "@/lib/utils";
 import { FIELDS } from "./fields";
 import { Navbar } from "./navbar";
+import { h2 } from "./text-styles";
 
 const ALL = languages.list.map(({ id }) => id);
 const NAMES = Object.fromEntries(
@@ -49,16 +50,16 @@ function LanguageRow({
       <Strands running={ALL.slice(0, index)} starts={id} />
       <div className="items-baseline gap-x-8 lg:grid lg:grid-cols-[230px_1fr]">
         <div>
-          <h3 className="font-serif text-[26px] leading-[1.2] font-bold [overflow-wrap:anywhere] md:text-[32px]">
+          <h3 className="font-serif text-[min(1.625rem,9.5vw)] leading-[1.2] font-bold [overflow-wrap:anywhere] md:text-[2rem]">
             {name}
           </h3>
           {nativeName !== name && (
-            <div lang={id} className="text-muted-foreground mt-0.5 text-[16px]">
+            <div lang={id} className="text-muted-foreground mt-0.5 text-[1rem]">
               {nativeName}
             </div>
           )}
         </div>
-        <p className="text-muted-foreground mt-2 max-w-[560px] text-[17px] leading-[1.6] text-pretty lg:mt-0">
+        <p className="text-muted-foreground mt-2 max-w-[560px] text-[1.0625rem] leading-[1.6] text-pretty lg:mt-0">
           {line}
         </p>
       </div>
@@ -89,21 +90,21 @@ function MistakeRow({ mistake }: { mistake: Mistake }) {
       <dl
         className={cn(
           MISTAKE_COLUMNS,
-          "items-baseline space-y-2 text-[16px] leading-[1.5] xl:space-y-0",
+          "items-baseline space-y-2 text-[1rem] leading-[1.5] xl:space-y-0",
         )}
       >
         <div>
           <dt className="sr-only">{labels.said}</dt>
           <dd
             lang={mistake.speaking}
-            className="font-serif text-[22px] leading-[1.2] font-bold [overflow-wrap:anywhere] md:text-[28px]"
+            className="font-serif text-[min(1.375rem,8.5vw)] leading-[1.2] font-bold [overflow-wrap:anywhere] md:text-[1.75rem]"
           >
             {mistake.said}
           </dd>
         </div>
         {rows.map((row) => (
           <div key={row.label} className="md:flex md:gap-4 xl:block">
-            <dt className="text-muted-foreground text-[14px] md:w-24 md:shrink-0 md:text-[16px] xl:sr-only">
+            <dt className="text-muted-foreground text-[0.875rem] md:w-24 md:shrink-0 md:text-[1rem] xl:sr-only">
               {row.label}
             </dt>
             <dd lang={row.lang}>{row.value}</dd>
@@ -137,7 +138,10 @@ export default function LanguagesPage() {
   return (
     <Page>
       <div className="relative">
-        <Turn corner="bl" className="top-0 h-[124px] md:h-[184px]" />
+        <Turn
+          corner="bl"
+          className="top-0 h-[calc(5.4375rem+var(--band))] md:h-[calc(6.875rem+var(--band))]"
+        />
         <Navbar />
         <div
           className={cn(
@@ -173,7 +177,7 @@ export default function LanguagesPage() {
               aria-hidden
               className={cn(
                 MISTAKE_COLUMNS,
-                "text-muted-foreground mt-14 hidden text-[16px]",
+                "text-muted-foreground mt-14 hidden text-[1rem]",
               )}
             >
               <span>{labels.said}</span>
@@ -210,10 +214,10 @@ export default function LanguagesPage() {
           "px-gutter relative mt-20 mr-[calc(100%-var(--port))] mb-(--seam) -ml-(--bleed) rounded-tr-(--bend) py-12 lg:mt-28 lg:py-16 lg:pl-[calc(var(--bleed)+var(--rail)+258px)]",
         )}
       >
-        <p className="max-w-[760px] font-serif text-[30px] leading-[1.15] font-extrabold tracking-tight text-balance lg:text-[44px]">
+        <p className="max-w-[760px] font-serif text-[min(1.875rem,9vw)] leading-[1.15] font-extrabold tracking-tight text-balance lg:text-[2.75rem]">
           {languages.closing.text}
         </p>
-        <div className="mt-6 flex flex-wrap gap-x-8 text-[19px] lg:text-[22px]">
+        <div className="mt-6 flex flex-wrap gap-x-8 text-[1.1875rem] lg:text-[min(1.375rem,8.5vw)]">
           {languages.closing.links.map((item) => (
             <SmartLink
               key={item.href}

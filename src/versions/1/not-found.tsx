@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { STRIPES } from "@/components/stripes";
-import { FooterText } from "./footer";
+import { FooterText } from "@/components/ui/footer";
 import { Shell } from "@/components/ui/shell";
 import { button } from "@/components/ui/text-styles";
 import { notFound } from "@/content/site";
@@ -42,9 +42,9 @@ function Loop() {
 export default function NotFoundPage() {
   const [first, , last] = notFound.code;
   return (
-    <main className="bg-background min-h-screen overflow-x-clip">
+    <main className="bg-background min-h-svh overflow-x-clip">
       <style>{`@keyframes loop { from { stroke-dasharray: 0 1 } to { stroke-dasharray: 1 0 } }`}</style>
-      <Shell className="flex min-h-screen flex-col">
+      <Shell className="flex min-h-svh flex-col">
         <Navbar />
         <div className="px-gutter grow pt-10 pb-10 md:pt-14">
           <h1>
@@ -58,10 +58,10 @@ export default function NotFoundPage() {
               {last}
             </span>
           </h1>
-          <h2 className="mt-12 font-serif text-[32px] leading-[1.1] font-extrabold tracking-tight md:text-[40px]">
+          <h2 className="mt-12 font-serif text-[2rem] leading-[1.1] font-extrabold tracking-tight md:text-[2.5rem]">
             {notFound.title}
           </h2>
-          <p className="text-muted-foreground mt-3 text-[17px] leading-[1.7]">
+          <p className="text-muted-foreground mt-3 text-[1.0625rem] leading-[1.7]">
             {notFound.text}
           </p>
           <div className="mt-6 flex gap-2.5">

@@ -1,13 +1,14 @@
 "use client";
 
 import { X } from "lucide-react";
-import { useEffect, useRef, type ReactNode } from "react";
+import type { ReactNode } from "react";
+import { useDialog } from "@/hooks/use-dialog";
 import { cn } from "@/lib/utils";
 import "./fields.css";
 
 /**
- * A native modal dialog, so the browser handles the focus trap, Escape, the
- * inert page behind and giving focus back. `className` places the panel in it.
+ * A modal dialog that fades in over the page. `className` places the panel in
+ * it. The back button closes it on phones, see `useDialog`.
  */
 export function Popup({
   open,
@@ -24,43 +25,15 @@ export function Popup({
   className?: string;
   children: ReactNode;
 }) {
-  const ref = useRef<HTMLDialogElement>(null);
-  const panel = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const dialog = ref.current;
-    if (!dialog || dialog.open === open) return;
-    if (open) {
-      // Keep the scrollbar's space, so the page doesn't jump sideways.
-      const root = document.documentElement;
-      const scrolls = window.innerWidth > root.clientWidth;
-      root.style.scrollbarGutter = scrolls ? "stable" : "";
-      dialog.showModal();
-      // Not the close button, which would show a focus ring to mouse users.
-      panel.current?.focus({ preventScroll: true });
-      dialog.scrollTop = 0;
-    } else {
-      dialog.close();
-    }
-  }, [open]);
-
+  const dialog = useDialog(open, onClose);
   return (
     <dialog
-      ref={ref}
+      {...dialog}
       className="popup open:flex"
       aria-labelledby={labelledBy}
       aria-label={label}
-      onClose={onClose}
-      onClick={(e) => {
-        if (e.target === e.currentTarget) onClose();
-      }}
     >
-      <div
-        ref={panel}
-        tabIndex={-1}
-        data-field
-        className={cn("w-full", className)}
-      >
+      <div data-field className={cn("w-full", className)}>
         {children}
       </div>
     </dialog>

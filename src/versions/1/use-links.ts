@@ -10,6 +10,8 @@ export interface Category {
   name: string;
   count: number;
   color: FieldColor;
+  /** On phones the small ones share a row, and with it a colour. */
+  phoneColor: FieldColor;
 }
 
 export const ALL = { id: "all", name: "All Resources" };
@@ -34,6 +36,8 @@ const NAMES: Record<string, string> = {
 /** The order of the stripes, over and over. */
 const COLORS: FieldColor[] = ["brown", "burnt", "orange", "amber", "cream"];
 
+const phoneRow = (i: number) => (i < 2 ? i : 1 + Math.floor(i / 2));
+
 /** Biggest first. */
 export const CATEGORIES: Category[] = Object.entries(NAMES)
   .map(([id, name]) => ({
@@ -43,7 +47,17 @@ export const CATEGORIES: Category[] = Object.entries(NAMES)
   }))
   .filter(({ count }) => count > 0)
   .sort((a, b) => b.count - a.count)
-  .map((category, i) => ({ ...category, color: COLORS[i % COLORS.length]! }));
+  .map((category, i) => ({
+    ...category,
+    color: COLORS[i % COLORS.length]!,
+    phoneColor: COLORS[phoneRow(i) % COLORS.length]!,
+  }));
+
+/** The rows of the wall on phones: the two big ones alone, the rest in pairs. */
+export const PHONE_ROWS: Category[][] = [];
+CATEGORIES.forEach((category, i) =>
+  (PHONE_ROWS[phoneRow(i)] ??= []).push(category),
+);
 
 export const categoryOf = (id: string) => CATEGORIES.find((c) => c.id === id);
 export const topicName = (topic: string) => topic.replaceAll("-", " ");

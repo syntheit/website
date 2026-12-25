@@ -26,10 +26,10 @@ function Method({
           target: "_blank",
           rel: "noopener noreferrer",
         })}
-        className="group min-w-0 grow py-3"
+        className="group short:py-1.5 min-w-0 grow py-3"
       >
-        <span className="block text-[15px]">{label}</span>
-        <span className="block text-[18px] font-medium [overflow-wrap:anywhere] underline-offset-4 group-hover:underline">
+        <span className="block text-[0.9375rem]">{label}</span>
+        <span className="block text-[min(1.125rem,5vw)] font-medium [overflow-wrap:anywhere] underline-offset-4 group-hover:underline">
           {value}
         </span>
       </a>
@@ -37,7 +37,7 @@ function Method({
         type="button"
         onClick={onCopy}
         aria-label={`${copied ? contact.copied : contact.copy} ${label}`}
-        className="min-h-11 min-w-11 shrink-0 cursor-pointer text-right text-[15px] font-medium underline decoration-1 underline-offset-4 hover:decoration-2"
+        className="min-h-11 min-w-11 shrink-0 cursor-pointer text-right text-[0.9375rem] font-medium underline decoration-1 underline-offset-4 hover:decoration-2"
       >
         {copied ? contact.copied : contact.copy}
       </button>
@@ -63,20 +63,20 @@ export function Contact({
       labelledBy={title}
       className={cn(
         FIELDS.burnt,
-        "m-auto w-[min(100%-32px,440px)] rounded-bl-[63px] px-7 pt-6 pb-7",
+        "short:pt-4 short:pb-4 m-auto w-[min(100%-32px,440px)] rounded-bl-[63px] px-7 pt-6 pb-7",
       )}
     >
       <div className="flex items-center justify-between gap-4">
         <h2
           id={title}
           data-grows
-          className="font-serif text-[28px] leading-[1.1] font-extrabold tracking-tight"
+          className="font-serif text-[1.75rem] leading-[1.1] font-extrabold tracking-tight"
         >
           {contact.title}
         </h2>
         <PopupClose label={labels.close} onClose={onClose} />
       </div>
-      <p className="mt-2 mb-5 text-[16px] leading-[1.55] text-pretty">
+      <p className="short:mt-1 short:mb-2 mt-2 mb-5 text-[1rem] leading-[1.55] text-pretty">
         {contact.intro}
       </p>
       <ul>

@@ -4,7 +4,6 @@ import {
   createContext,
   useCallback,
   useContext,
-  useEffect,
   useMemo,
   useState,
   type ReactNode,
@@ -27,9 +26,6 @@ const useGallery = () => {
   return gallery;
 };
 
-const inViewer = () =>
-  Boolean((window.history.state as { photo?: boolean } | null)?.photo);
-
 /** Holds the photos in order and the viewer that shows them whole. */
 export function Gallery({
   photos,
@@ -40,24 +36,8 @@ export function Gallery({
 }) {
   const [start, setStart] = useState<number | null>(null);
 
-  // The viewer is one step in the history, so Back closes it.
-  const open = useCallback((index: number) => {
-    window.history.pushState({ ...window.history.state, photo: true }, "");
-    setStart(index);
-  }, []);
-  const close = useCallback(() => {
-    if (inViewer()) window.history.back();
-    else setStart(null);
-  }, []);
-  useEffect(() => {
-    const onBack = () => {
-      if (!inViewer()) setStart(null);
-    };
-    window.addEventListener("popstate", onBack);
-    return () => window.removeEventListener("popstate", onBack);
-  }, []);
-
-  const value = useMemo(() => ({ photos, open }), [photos, open]);
+  const close = useCallback(() => setStart(null), []);
+  const value = useMemo(() => ({ photos, open: setStart }), [photos]);
   return (
     <GalleryContext value={value}>
       {children}
@@ -114,7 +94,9 @@ export function Frame({
         onClick={() => open(index)}
         className="bg-track block w-full cursor-pointer"
       >
+        {/* Keeps its place if the photo never arrives. */}
         <PexelsImage
+          style={{ aspectRatio: `${photo.width} / ${photo.height}` }}
           src={photo.image_url}
           alt={photo.description.trim() || content.viewPhoto}
           width={photo.width}
@@ -128,7 +110,7 @@ export function Frame({
       {caption && (
         <figcaption
           className={cn(
-            "mt-2.5 text-[15px] leading-[1.45] text-pretty",
+            "mt-2.5 text-[0.9375rem] leading-[1.45] text-pretty",
             captionClassName,
           )}
         >

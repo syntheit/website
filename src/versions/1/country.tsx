@@ -2,6 +2,8 @@ import { notFound } from "next/navigation";
 import { LocationDetail } from "@/components/world/LocationDetail";
 import { deriveLocation } from "@/lib/derive-location";
 import { resourcesForLocation } from "@/lib/resources";
+import { filterPlaces } from "@/lib/place-filter";
+import { scopeOf } from "@/lib/world-labels";
 import { getPublicPlaces } from "@/lib/world-places.server";
 
 export default async function CountryPage({
@@ -12,11 +14,13 @@ export default async function CountryPage({
   const { slug } = await params;
   const location = deriveLocation(slug);
   if (!location) notFound();
+  // Only the ones it shows, so a phone doesn't download the whole world.
+  const places = filterPlaces(await getPublicPlaces(), scopeOf(location));
   return (
     <LocationDetail
       location={location}
       resources={resourcesForLocation(location)}
-      places={await getPublicPlaces()}
+      places={places}
     />
   );
 }

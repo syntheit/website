@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Turn } from "@/components/stripes";
-import { Footer } from "./footer";
+import { Footer } from "@/components/ui/footer";
 import { Page } from "@/components/ui/page";
 import { SmartLink } from "@/components/ui/smart-link";
 import { button, prose } from "@/components/ui/text-styles";
@@ -47,7 +47,7 @@ export default function HomePage() {
               className="size-[88px] shrink-0 rounded-full object-cover"
               preload
             />
-            <h1 className="font-serif text-[min(calc((100vw-173px)/3.2),96px)] leading-[0.98] font-black tracking-tight lg:text-[80px]">
+            <h1 className="font-serif text-[min(calc((100vw-var(--gutter)-var(--clear)-14px)/3.2),6rem)] leading-[0.98] font-black tracking-tight lg:text-[5rem]">
               {home.title}
             </h1>
           </div>
@@ -69,10 +69,10 @@ export default function HomePage() {
                 href={tile.href}
                 className="group block items-baseline gap-10 lg:grid lg:grid-cols-[250px_1fr] xl:grid-cols-[320px_1fr]"
               >
-                <h2 className="decoration-rust font-serif text-[34px] leading-[1.15] font-extrabold tracking-tight decoration-2 underline-offset-[6px] group-hover:underline lg:text-[46px]">
+                <h2 className="decoration-rust font-serif text-[min(2.125rem,10.5vw)] leading-[1.15] font-extrabold tracking-tight decoration-2 underline-offset-[6px] group-hover:underline lg:text-[2.875rem]">
                   {tile.label}
                 </h2>
-                <p className="text-muted-foreground mt-1 text-[16px] leading-[1.6] lg:mt-0 lg:text-[17px]">
+                <p className="text-muted-foreground mt-1 text-[1rem] leading-[1.6] lg:mt-0 lg:text-[1.0625rem]">
                   {tile.text}
                 </p>
               </Link>

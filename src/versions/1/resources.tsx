@@ -1,5 +1,5 @@
 import { Turn } from "@/components/stripes";
-import { Footer } from "./footer";
+import { Footer } from "@/components/ui/footer";
 import { Page } from "@/components/ui/page";
 import { h1, prose, titleTop } from "@/components/ui/text-styles";
 import { resources } from "@/content/resources";
@@ -11,7 +11,10 @@ export default function ResourcesPage() {
   return (
     <Page>
       <div className="relative">
-        <Turn corner="bl" className="top-0 h-[124px] md:h-[184px]" />
+        <Turn
+          corner="bl"
+          className="top-0 h-[calc(5.4375rem+var(--band))] md:h-[calc(6.875rem+var(--band))]"
+        />
         <Navbar />
         <div
           className={cn(

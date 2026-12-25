@@ -1,12 +1,13 @@
 import { Turn } from "@/components/stripes";
-import { Footer } from "./footer";
+import { Footer } from "@/components/ui/footer";
 import { Page } from "@/components/ui/page";
 import { SmartLink } from "@/components/ui/smart-link";
-import { h1, h2, link, prose, titleTop } from "@/components/ui/text-styles";
+import { h1, link, prose, titleTop } from "@/components/ui/text-styles";
 import { work, type Project } from "@/content/work";
 import { cn } from "@/lib/utils";
 import { Jobs } from "./jobs";
 import { Navbar } from "./navbar";
+import { h2 } from "./text-styles";
 
 const BEFORE_PORT_BEND = "calc(100% - var(--port) + var(--bend))";
 const AFTER_STEP_BEND = "calc(var(--step) + var(--bend))";
@@ -32,11 +33,7 @@ function Links({ project }: { project: Project }) {
   return (
     <div className="mt-4 flex flex-wrap gap-x-7 lg:mt-6">
       {project.links.map((item) => (
-        <SmartLink
-          key={item.href}
-          link={item}
-          className={cn(link, "md:py-2.5")}
-        />
+        <SmartLink key={item.href} link={item} className={link} />
       ))}
     </div>
   );
@@ -44,7 +41,7 @@ function Links({ project }: { project: Project }) {
 
 function Features({ project }: { project: Project }) {
   return (
-    <ul className="max-w-[620px] space-y-3 text-[17px] leading-[1.5] font-medium text-pretty lg:max-w-[460px] lg:space-y-4 lg:text-[19px]">
+    <ul className="max-w-[620px] space-y-3 text-[1.0625rem] leading-[1.5] font-medium text-pretty lg:max-w-[460px] lg:space-y-4 lg:text-[1.1875rem]">
       {project.features.map((text) => (
         <li key={text}>{text}</li>
       ))}
@@ -155,7 +152,7 @@ export default function WorkPage() {
           <section className="px-gutter relative pt-20 lg:pt-28 lg:pr-[calc(var(--clear)+3rem)]">
             <Jobs />
             <p className="pt-8 pb-14 lg:pb-2">
-              <SmartLink link={work.more} className={cn(link, "md:py-2.5")} />
+              <SmartLink link={work.more} className={link} />
             </p>
           </section>
           <Footer from="left" straightFromLg />

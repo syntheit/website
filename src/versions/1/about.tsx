@@ -1,8 +1,8 @@
 import Image from "next/image";
 import { Straight, Turn } from "@/components/stripes";
-import { Footer } from "./footer";
+import { Footer } from "@/components/ui/footer";
 import { Page } from "@/components/ui/page";
-import { h1, h2, prose, titleTop } from "@/components/ui/text-styles";
+import { h1, prose, titleTop } from "@/components/ui/text-styles";
 import { about, type Quote } from "@/content/about";
 import type { TextSection } from "@/content/types";
 import { getPhotos, type Photo } from "@/lib/photos";
@@ -11,16 +11,20 @@ import { FIELDS } from "./fields";
 import { Navbar } from "./navbar";
 import { PexelsImage } from "./pexels-image";
 import { PHOTOS } from "./photo-ids";
+import { h2 } from "./text-styles";
 
 const SIZES = {
   small: {
-    title: "mb-3 font-serif text-[23px] leading-[1.2] font-bold",
-    text: "space-y-3 text-[16px] leading-[1.6] text-pretty max-w-[480px]",
+    title: "mb-3 font-serif text-[1.4375rem] leading-[1.2] font-bold",
+    text: "space-y-3 text-[1rem] leading-[1.6] text-pretty max-w-[480px]",
   },
   normal: { title: cn(h2, "mb-5"), text: cn(prose, "max-w-[620px]") },
   large: {
-    title: cn(h1, "mb-6 text-[min(44px,10.8vw)] md:text-[44px] lg:text-[64px]"),
-    text: "space-y-5 text-[19px] leading-[1.6] text-pretty max-w-[640px] lg:text-[22px] lg:leading-[1.55]",
+    title: cn(
+      h1,
+      "mb-6 text-[min(2.75rem,10.8vw)] md:text-[2.75rem] lg:text-[4rem]",
+    ),
+    text: "space-y-5 text-[1.1875rem] leading-[1.6] text-pretty max-w-[640px] lg:text-[1.375rem] lg:leading-[1.55]",
   },
 };
 
@@ -52,10 +56,10 @@ function Section({
 function QuoteFigure({ quote }: { quote: Quote }) {
   return (
     <figure>
-      <blockquote className="font-serif text-[23px] leading-[1.35] font-medium text-balance lg:text-[25px]">
+      <blockquote className="font-serif text-[1.4375rem] leading-[1.35] font-medium text-balance lg:text-[1.5625rem]">
         &ldquo;{quote.text}&rdquo;
       </blockquote>
-      <figcaption className="max-lg:text-muted-foreground mt-3 text-[15px]">
+      <figcaption className="max-lg:text-muted-foreground mt-3 text-[0.9375rem]">
         {quote.attributed && "Attributed to "}
         {quote.author}
         {quote.source && (
@@ -91,7 +95,7 @@ function Picture({
         sizes={sizes}
         className="bg-track block h-auto w-full"
       />
-      <figcaption className={cn("mt-2.5 text-[15px]", captionClassName)}>
+      <figcaption className={cn("mt-2.5 text-[0.9375rem]", captionClassName)}>
         {photo.location}
       </figcaption>
     </figure>
@@ -145,7 +149,7 @@ export default async function AboutPage() {
       </div>
 
       <div className="lg:pr-[calc(var(--clear)+var(--seam))]">
-        <div className="grid gap-y-14 pt-14 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:gap-x-14 md:pt-20">
+        <div className="grid grid-cols-1 gap-y-14 pt-14 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:gap-x-14 md:pt-20">
           <Picture
             photo={find(PHOTOS.bus)}
             sizes="(min-width: 768px) 40vw, 100vw"
@@ -162,7 +166,7 @@ export default async function AboutPage() {
           </div>
         </div>
 
-        <div className="px-gutter grid items-end gap-x-14 gap-y-12 pt-16 md:grid-cols-[minmax(0,8fr)_minmax(0,4fr)] lg:pt-28 lg:pr-0">
+        <div className="px-gutter grid grid-cols-1 items-end gap-x-14 gap-y-12 pt-16 md:grid-cols-[minmax(0,8fr)_minmax(0,4fr)] lg:pt-28 lg:pr-0">
           <Section section={around} size="large" />
           <Picture
             photo={find(PHOTOS.autumn)}
@@ -183,7 +187,7 @@ export default async function AboutPage() {
         <div
           className={cn(
             FIELDS.amber,
-            "px-gutter mt-14 grid gap-x-16 gap-y-12 rounded-br-(--bend) pt-12 pb-20 md:mt-20 md:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:-ml-(--bleed) lg:pt-16 lg:pr-14 lg:pl-[calc(var(--gutter)+var(--bleed))]",
+            "px-gutter mt-14 grid grid-cols-1 gap-x-16 gap-y-12 rounded-br-(--bend) pt-12 pb-20 md:mt-20 md:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:-ml-(--bleed) lg:pt-16 lg:pr-14 lg:pl-[calc(var(--gutter)+var(--bleed))]",
           )}
         >
           <Section section={watching} className="[&_p]:text-foreground" />
@@ -201,16 +205,18 @@ export default async function AboutPage() {
         <Turn corner="tr" className="inset-y-0 hidden lg:block" />
         {/* On phones it only comes in as far as the title, and so does the
             field: seven quotes on brown would be most of the page. */}
-        <div className="pl-gutter relative py-[calc(var(--band)+2.25rem)] pr-(--clear) lg:hidden">
+        <div className="relative py-[calc(var(--band)+var(--seam))] pr-[calc(var(--clear)+var(--seam))] lg:hidden">
           <Turn corner="tr" className="top-0 bottom-1/2" />
           <Turn corner="br" className="top-[calc(50%-1px)] bottom-0" />
-          <div
+          <h2
             className={cn(
+              h2,
               FIELDS.brown,
-              "absolute inset-y-[calc(var(--band)+var(--seam))] right-[calc(var(--clear)+var(--seam))] left-0 rounded-r-(--nest)",
+              "pl-gutter relative rounded-r-(--nest) py-8 pr-2",
             )}
-          />
-          <h2 className={cn(h2, "text-card relative")}>{about.quotesTitle}</h2>
+          >
+            {about.quotesTitle}
+          </h2>
         </div>
         <div className="lg:pt-[calc(var(--band)+var(--seam))] lg:pr-[calc(var(--clear)+var(--seam))]">
           <div className="px-gutter lg:bg-foreground lg:text-card relative pt-12 pb-4 lg:-ml-(--bleed) lg:rounded-tr-(--nest) lg:pt-16 lg:pr-14 lg:pb-20 lg:pl-[calc(var(--gutter)+var(--bleed))]">
