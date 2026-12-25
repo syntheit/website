@@ -1,0 +1,223 @@
+/* Rows of photos that all end at the same edge. See photo-rows.ts. */
+.photo-block {
+  --gap: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--gap);
+}
+/* From 768px up its cells are part of the block around it. */
+.photo-place {
+  width: 100%;
+}
+@media (min-width: 48rem) {
+  .photo-place {
+    display: contents;
+  }
+}
+.photo-cell {
+  --share: var(--sm);
+  --gaps: var(--sm-gaps);
+  --ratio: var(--sm-ratio);
+  /* A hair less than its part, so rounding never wraps a row. */
+  width: calc((100% - var(--gaps) * var(--gap)) * var(--share) - 0.05px);
+}
+.photo-name {
+  container-type: inline-size;
+}
+.photo-name > div {
+  aspect-ratio: var(--ratio);
+}
+@media (min-width: 48rem) {
+  .photo-block {
+    --gap: 16px;
+  }
+  .photo-cell {
+    --share: var(--md);
+    --gaps: var(--md-gaps);
+    --ratio: var(--md-ratio);
+    order: var(--md-order);
+  }
+}
+@media (min-width: 64rem) {
+  .photo-cell {
+    --share: var(--lg);
+    --gaps: var(--lg-gaps);
+    --ratio: var(--lg-ratio);
+    order: var(--lg-order);
+  }
+}
+
+/* The photo moves between its place on the page and the viewer. See morph.ts. */
+::view-transition-group(photo) {
+  animation-duration: 0.28s;
+  animation-timing-function: cubic-bezier(0.3, 0, 0.1, 1);
+}
+/* Both are the same picture, so no fade: the bigger one is on top. */
+::view-transition-old(photo),
+::view-transition-new(photo) {
+  width: 100%;
+  height: 100%;
+  animation: none;
+  mix-blend-mode: normal;
+}
+html[data-morph="page"]::view-transition-old(photo) {
+  z-index: 1;
+}
+html[data-morph]::view-transition-old(root),
+html[data-morph]::view-transition-new(root) {
+  animation-duration: 0.22s;
+}
+html[data-morph] .popup {
+  animation: none;
+}
+/* No focus ring around an empty space while the photo is on its way back, or
+   after closing the viewer with a mouse or finger. */
+html[data-morph] [data-photo],
+[data-photo][data-quiet] {
+  outline-color: transparent !important;
+}
+
+/* The space kept for the scrollbar has the colour behind the page. */
+html:has(.popup[open] .viewer) {
+  background: var(--stripe-brown);
+}
+
+/* The viewer. Phones have the text and buttons under the photo. */
+.viewer {
+  display: grid;
+  /* Scrolls when enlarged text leaves too little for the photo. */
+  min-height: 100%;
+  background: var(--stripe-brown);
+  grid-template: auto minmax(min(66vw, 45svh), 1fr) auto auto / 1fr auto auto;
+  grid-template-areas:
+    "close close close"
+    "strip strip strip"
+    "text text text"
+    "link previous next";
+  column-gap: 12px;
+}
+.viewer-close {
+  grid-area: close;
+  justify-self: end;
+  padding: calc(1.5rem + env(safe-area-inset-top, 0px)) var(--gutter) 1.25rem;
+}
+.viewer-strip {
+  grid-area: strip;
+  display: flex;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+.viewer-slide {
+  container-type: size;
+  position: relative;
+  width: 100%;
+  flex-shrink: 0;
+  scroll-snap-align: center;
+  scroll-snap-stop: always;
+  display: grid;
+  place-items: center;
+}
+.viewer-photo {
+  position: relative;
+  width: min(100cqw, 100cqh * var(--photo));
+  aspect-ratio: var(--photo);
+  background: var(--stripe-brown) center / cover;
+}
+.viewer-text {
+  grid-area: text;
+  /* Room for the longest one, so the photo doesn't jump. */
+  min-height: 6.25rem;
+  padding: 1rem var(--gutter) 0;
+}
+.viewer-link {
+  grid-area: link;
+  display: inline-flex;
+  justify-self: start;
+  margin-left: var(--gutter);
+}
+.viewer-previous {
+  grid-area: previous;
+}
+.viewer-next {
+  grid-area: next;
+  margin-right: var(--gutter);
+}
+.viewer-link,
+.viewer-previous,
+.viewer-next {
+  align-self: center;
+  margin-block: 0.75rem calc(1.25rem + env(safe-area-inset-bottom, 0px));
+}
+
+/* The arrows go beside the photo, and the photo up to the top. Everything else
+   keeps to the edges of the screen. */
+@media (min-width: 64rem) and (min-height: 30rem) {
+  .viewer {
+    --edge: 1.5rem;
+    grid-template: minmax(45svh, 1fr) auto / 6rem minmax(0, 1fr) auto 6rem;
+    grid-template-areas:
+      "previous strip strip next"
+      "text text link link";
+    column-gap: 0;
+  }
+  .viewer-close {
+    grid-area: next;
+    align-self: start;
+    z-index: 1;
+    padding: 1.5rem var(--edge);
+  }
+  .viewer-strip {
+    margin-top: 1.5rem;
+  }
+  .viewer-text {
+    min-height: 0;
+    padding: 1rem 2rem 1.25rem var(--edge);
+  }
+  .viewer-link {
+    margin: 0 var(--edge) 0 0;
+  }
+  .viewer-previous,
+  .viewer-next {
+    margin: 0 var(--edge);
+  }
+  .viewer-next {
+    justify-self: end;
+  }
+}
+
+/* A phone on its side: the photo takes the whole height, the rest the side. */
+@media (max-width: 63.99rem) and (max-height: 29.99rem) {
+  .viewer {
+    height: 100%;
+    grid-template: auto minmax(0, 1fr) auto auto / minmax(0, 1fr) 3rem 9rem;
+    grid-template-areas:
+      "strip close close"
+      "strip text text"
+      "strip link link"
+      "strip previous next";
+    column-gap: 0.75rem;
+    padding-right: max(1.25rem, env(safe-area-inset-right, 0px));
+    padding-left: env(safe-area-inset-left, 0px);
+  }
+  .viewer-close {
+    grid-area: close;
+    padding: 1rem 0.25rem 0.75rem;
+  }
+  .viewer-strip {
+    margin: 0;
+  }
+  .viewer-text {
+    padding: 0;
+    overflow-y: auto;
+  }
+  .viewer-link {
+    margin: 0;
+  }
+  .viewer-previous,
+  .viewer-next {
+    justify-self: start;
+    margin: 0.25rem 0 1rem;
+  }
+}

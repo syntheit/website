@@ -5,6 +5,7 @@ import {
   useCallback,
   useContext,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from "react";
@@ -12,7 +13,10 @@ import { button } from "@/components/ui/text-styles";
 import { photos as content } from "@/content/photos";
 import type { Photo } from "@/lib/photos";
 import { cn } from "@/lib/utils";
+import "./gallery.css";
+import { morph } from "./morph";
 import { PexelsImage } from "./pexels-image";
+import { cellSizes, cellStyle, type Spots } from "./photo-rows";
 import { Viewer } from "./viewer";
 
 const GalleryContext = createContext<{
@@ -35,9 +39,36 @@ export function Gallery({
   children: ReactNode;
 }) {
   const [start, setStart] = useState<number | null>(null);
+  const isOpen = useRef(false);
+  const settle = useRef<number>(undefined);
 
-  const close = useCallback(() => setStart(null), []);
-  const value = useMemo(() => ({ photos, open: setStart }), [photos]);
+  const open = useCallback(
+    (index: number) => {
+      const photo = photos[index];
+      if (!photo || isOpen.current) return;
+      isOpen.current = true;
+      // On phones, closing steps back in history. That would scroll the page to
+      // where it was, and not to the photo you ended on.
+      window.clearTimeout(settle.current);
+      window.history.scrollRestoration = "manual";
+      morph(photo.id, "viewer", () => setStart(index));
+    },
+    [photos],
+  );
+  const close = useCallback(
+    (index: number, byKeyboard: boolean) => {
+      const photo = photos[index];
+      if (!photo || !isOpen.current) return;
+      isOpen.current = false;
+      morph(photo.id, "page", () => setStart(null), !byKeyboard);
+      settle.current = window.setTimeout(() => {
+        window.history.scrollRestoration = "auto";
+      }, 1000);
+    },
+    [photos],
+  );
+
+  const value = useMemo(() => ({ photos, open }), [photos, open]);
   return (
     <GalleryContext value={value}>
       {children}
@@ -46,17 +77,24 @@ export function Gallery({
   );
 }
 
+/** A die can go in front of the text. */
 export function RandomPhoto() {
   const { photos, open } = useGallery();
+  const last = useRef(-1);
+  const pick = () => {
+    const others = photos.map((_, i) => i).filter((i) => i !== last.current);
+    last.current = others[Math.floor(Math.random() * others.length)] ?? 0;
+    open(last.current);
+  };
   return (
     <button
       type="button"
       aria-haspopup="dialog"
       disabled={photos.length === 0}
-      onClick={() => open(Math.floor(Math.random() * photos.length))}
+      onClick={pick}
       className={cn(
         button,
-        "bg-foreground text-card hover:bg-rust hover:border-rust cursor-pointer",
+        "bg-foreground text-card hover:bg-rust hover:border-rust cursor-pointer gap-2",
       )}
     >
       {content.random}
@@ -64,34 +102,27 @@ export function RandomPhoto() {
   );
 }
 
-/** One photo on the page, always whole. Nothing if it left the collection. */
+/** One photo in a row, always whole. */
 export function Frame({
-  id,
-  sizes,
+  photo,
+  spots,
+  caption,
   first = false,
-  caption = true,
-  className,
-  captionClassName,
 }: {
-  id: number;
-  sizes: string;
+  photo: Photo;
+  spots: Spots;
+  caption?: string;
   /** Loads right away. For what's on the first screen. */
   first?: boolean;
-  caption?: boolean;
-  className?: string;
-  captionClassName?: string;
 }) {
   const { photos, open } = useGallery();
-  const index = photos.findIndex((photo) => photo.id === id);
-  const photo = photos[index];
-  if (!photo) return null;
   return (
-    <figure className={cn("min-w-0", className)}>
+    <figure className="photo-cell" style={cellStyle(spots)}>
       <button
         type="button"
-        data-photo={id}
+        data-photo={photo.id}
         aria-haspopup="dialog"
-        onClick={() => open(index)}
+        onClick={() => open(photos.findIndex((p) => p.id === photo.id))}
         className="bg-track block w-full cursor-pointer"
       >
         {/* Keeps its place if the photo never arrives. */}
@@ -101,20 +132,15 @@ export function Frame({
           alt={photo.description.trim() || content.viewPhoto}
           width={photo.width}
           height={photo.height}
-          sizes={sizes}
+          sizes={cellSizes(spots)}
           loading={first ? "eager" : "lazy"}
           fetchPriority={first ? "high" : undefined}
           className="block h-auto w-full"
         />
       </button>
       {caption && (
-        <figcaption
-          className={cn(
-            "mt-2.5 text-[0.9375rem] leading-[1.45] text-pretty",
-            captionClassName,
-          )}
-        >
-          {photo.location ?? photo.description}
+        <figcaption className="mt-2 text-[0.875rem] leading-[1.4] text-pretty">
+          {caption}
         </figcaption>
       )}
     </figure>
