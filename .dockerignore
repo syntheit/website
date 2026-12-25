@@ -20,10 +20,11 @@ result
 *.log
 .DS_Store
 
-# Raw Google Takeout data and script caches
+# Pipeline inputs and caches. They live outside the repo; safety net only.
 scripts/.cache
 scripts/.probe-urls.txt
-public/data/world/_raw-*.json
+**/_raw-*.json
+**/*exclusions*.json
 
 .dockerignore
 Dockerfile

@@ -1,8 +1,8 @@
 import type { Place, List, WorldIndex } from "@/types/world";
 
 // These imports are processed at build time. Next.js will tree-shake the JSON
-// once and ship the parsed object to the client bundle. For 1912 places (~1 MB
-// raw, ~250 KB gzipped) this is fine. If it grows, we can split per-country.
+// once and ship the parsed object to the client bundle. If it grows a lot, we
+// can split per-country.
 import placesJson from "../../public/data/world/places.json";
 import listsJson from "../../public/data/world/lists.json";
 import indexJson from "../../public/data/world/index.json";
@@ -29,7 +29,7 @@ export function getPlacesByCountry(country: string): Place[] {
 }
 
 export function publicPlaces(): Place[] {
-  return ALL_PLACES.filter((p) => p.publicByDefault);
+  return ALL_PLACES.filter((p) => p.publicByDefault !== false);
 }
 
 export interface Bbox {
@@ -126,6 +126,8 @@ export const COUNTRY_LABELS: Record<string, string> = {
   austria: "Austria",
   germany: "Germany",
   moldova: "Moldova",
+  ukraine: "Ukraine",
+  andorra: "Andorra",
   france: "France",
   "united-kingdom": "United Kingdom",
   netherlands: "Netherlands",

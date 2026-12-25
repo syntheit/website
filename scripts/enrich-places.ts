@@ -1,23 +1,20 @@
 /**
- * Take the raw resolved places.json + lists.json and produce the enriched dataset
- * the site actually uses:
- *   - canonical country slug (fixed via address whitelist + lat/lng fallback)
- *   - category (from list mapping)
- *   - status (from list mapping, with conflict resolution)
- *   - tags (union)
- *   - publicByDefault (AND across all list memberships)
- *   - drop entries from drop-listed sources (Images, Saved for later)
+ * Turn the raw resolved places and lists into the dataset the site uses:
+ *   - country from the end of the address, else from the coordinates
+ *   - category, status and tags from list-mapping.ts
+ *   - only places the publish rules allow, with only the fields the site needs
  *
- * Reads:  public/data/world/places.json (raw), public/data/world/lists.json (raw)
- * Writes: public/data/world/places.json (enriched, overwritten),
- *         public/data/world/lists.json   (filtered to non-empty),
- *         public/data/world/index.json   (per-country place index for the UI)
+ * Reads:  $WORLD_SOURCE_DIR (see source-dir.ts), plus the admin's edits in
+ *         public/data/world (overrides.json, list-overrides.json, ...)
+ * Writes: public/data/world/places.json, lists.json, index.json
  *
- * Run: npx tsx scripts/enrich-places.ts
+ * Run: WORLD_SOURCE_DIR=... npx tsx scripts/enrich-places.ts [--dry-run]
  */
 
+import { createHash } from "node:crypto";
 import { readFile, writeFile } from "fs/promises";
 import { LIST_MAPPING, STATUS_RANK, CATEGORY_SPECIFICITY, type ListMeta } from "./list-mapping";
+import { loadPublishRules, readSource } from "./source-dir";
 
 // Single source of truth for the override schema + merge logic.
 import type { PlaceOverride } from "../src/lib/admin/override.ts";
@@ -102,9 +99,7 @@ interface RawList {
 
 interface EnrichedPlace {
   id: string;
-  ftid: string;
   name: string;
-  title: string;
   lat: number;
   lng: number;
   address?: string;
@@ -113,12 +108,9 @@ interface EnrichedPlace {
   categories: string[];         // all categories this place's lists confer
   status: "visited" | "want-to-go" | "favorite" | "unknown";
   tags: string[];
-  scope?: string;               // primary scope slug for UI grouping
-  scopes: string[];             // all scopes referenced by lists
   googleMapsUrl: string;
   listIds: string[];
-  takeoutNotes: string[];
-  publicByDefault: boolean;
+  publicByDefault?: boolean;
   note?: string;               // hand-written blurb (from overrides)
   rating?: number;             // 1-5 (from overrides)
   lastVisited?: string;        // YYYY-MM (from overrides)
@@ -226,148 +218,139 @@ const COUNTRY_NAME_TO_SLUG: Record<string, string> = {
   "South Korea": "south-korea",
   "Republic of Korea": "south-korea",
   "Korea": "south-korea",
+  "Ukraine": "ukraine",
+  "Україна": "ukraine",
+  "Andorra": "andorra",
 };
 
-// Rough lat/lng bounding boxes [lon_min, lat_min, lon_max, lat_max] for the
-// countries Daniel has data in. Used only when address derivation fails.
-// Note: overlapping bboxes (e.g. Argentina/Chile border) are resolved by the
-// order — more specific/smaller countries listed first.
-const COUNTRY_BBOXES: [string, number, number, number, number][] = [
-  // Small countries first
-  ["el-salvador", -90.2, 13.1, -87.7, 14.5],
-  ["jamaica", -78.4, 17.7, -76.2, 18.6],
-  ["north-macedonia", 20.5, 40.9, 23.0, 42.4],
-  ["armenia", 43.4, 38.8, 46.6, 41.3],
-  ["moldova", 26.6, 45.5, 30.2, 48.5],
-  ["belgium", 2.5, 49.5, 6.4, 51.5],
-  ["netherlands", 3.4, 50.8, 7.2, 53.6],
-  ["switzerland", 5.9, 45.8, 10.5, 47.8],
-  ["czechia", 12.1, 48.5, 18.9, 51.1],
-  ["slovakia", 16.8, 47.7, 22.6, 49.6],
-  ["austria", 9.5, 46.4, 17.2, 49.0],
-  ["hungary", 16.1, 45.7, 22.9, 48.6],
-  ["romania", 20.3, 43.6, 29.7, 48.3],
-  ["georgia", 40.0, 41.0, 46.8, 43.6],
-  ["uruguay", -58.5, -35.0, -53.0, -30.0],
-  ["paraguay", -62.7, -27.6, -54.3, -19.3],
-  ["uganda", 29.6, -1.5, 35.0, 4.2],
-  ["kenya", 33.9, -4.7, 41.9, 5.5],
-  ["tajikistan", 67.4, 36.7, 75.2, 41.0],
-  ["kyrgyzstan", 69.3, 39.2, 80.3, 43.2],
-  ["united-kingdom", -8.6, 49.9, 1.8, 60.9],
-  // Mid-size
-  ["france", -5.1, 41.3, 9.6, 51.1],
-  ["germany", 5.9, 47.3, 15.0, 55.1],
-  ["poland", 14.1, 49.0, 24.1, 54.9],
-  ["sweden", 11.0, 55.3, 24.2, 69.1],
-  ["norway", 4.6, 58.0, 31.1, 71.2],
-  ["yemen", 42.6, 12.1, 53.1, 19.0],
-  ["iraq", 38.8, 29.1, 48.6, 37.4],
-  ["thailand", 97.3, 5.6, 105.6, 20.5],
-  ["japan", 122.9, 24.0, 145.8, 45.5],
-  ["uzbekistan", 56.0, 37.2, 73.1, 45.6],
-  ["madagascar", 43.2, -25.6, 50.5, -11.9],
-  ["pakistan", 60.9, 23.7, 77.0, 37.1],
-  ["iran", 44.0, 25.1, 63.3, 39.8],
-  ["turkey", 25.7, 35.8, 44.8, 42.1],
-  ["mexico", -118.4, 14.5, -86.7, 32.7],
-  ["colombia", -79.0, -4.3, -66.9, 12.5],
-  ["ecuador", -92.0, -5.0, -75.2, 1.5],
-  ["peru", -81.4, -18.4, -68.7, -0.04],
-  ["bolivia", -69.7, -22.9, -57.5, -9.7],
-  ["chile", -75.7, -56.0, -66.4, -17.5],
-  ["south-africa", 16.5, -34.8, 32.9, -22.1],
-  ["kazakhstan", 46.5, 40.6, 87.3, 55.4],
-  // Large
-  ["argentina", -73.5, -55.0, -53.5, -21.5],
-  ["india", 68.1, 6.7, 97.4, 35.5],
-  ["brazil", -74.0, -34.0, -34.5, 5.5],
-  ["australia", 113.3, -43.6, 153.6, -10.7],
-  ["china", 73.5, 18.2, 134.8, 53.6],
-  ["united-states", -125.0, 24.0, -67.0, 49.5],
-  ["united-states", -160.0, 19.0, -154.0, 22.5], // Hawaii
-  ["united-states", -170.0, 51.0, -130.0, 71.0], // Alaska
-  ["canada", -141.0, 41.7, -52.6, 83.0],
-  ["russia", 19.6, 41.2, 180.0, 81.9],
-  // Additional bboxes for countries not in scope lists but in data
-  ["morocco", -13.2, 21.4, -1.0, 36.0],
-  ["indonesia", 95.0, -11.0, 141.0, 6.0],
-  ["italy", 6.6, 35.5, 18.5, 47.1],
-  ["spain", -9.3, 36.0, 4.3, 43.8],
-  ["portugal", -9.5, 36.9, -6.2, 42.2],
-  ["greece", 19.4, 34.8, 28.2, 41.7],
-  ["vietnam", 102.1, 8.4, 109.5, 23.4],
-  ["south-korea", 124.6, 33.1, 131.9, 38.6],
-];
+// Country names in the border file that differ from the names above.
+const BORDER_NAME_TO_SLUG: Record<string, string> = {
+  "Czech Republic": "czechia",
+  "Russian Federation": "russia",
+  "Republic of Korea": "south-korea",
+  "Dem. Rep. Korea": "north-korea",
+};
 
+type Ring = [number, number][];
+
+interface Border {
+  slug: string;
+  rings: Ring[];
+  box: [number, number, number, number];
+}
+
+const BORDERS: Border[] = readSource<{ name: string; polys: Ring[][] }[]>(
+  "data",
+  "countries.json",
+).flatMap(({ name, polys }) => {
+  const slug =
+    BORDER_NAME_TO_SLUG[name] ??
+    COUNTRY_NAME_TO_SLUG[name] ??
+    name.toLowerCase().replace(/[^a-z]+/g, "-");
+  return polys.map((rings) => {
+    let [x0, y0, x1, y1] = [Infinity, Infinity, -Infinity, -Infinity];
+    for (const [x, y] of rings[0]!) {
+      x0 = Math.min(x0, x);
+      y0 = Math.min(y0, y);
+      x1 = Math.max(x1, x);
+      y1 = Math.max(y1, y);
+    }
+    return { slug, rings, box: [x0, y0, x1, y1] as Border["box"] };
+  });
+});
+
+// The last part of a Google address that is exactly a country name. Only the
+// end counts: streets are often named after countries.
 function countryFromAddress(address: string): string | undefined {
-  // 1. Try US-style address: "..., ST 12345" or "..., ST 12345-1234"
-  if (/\b[A-Z]{2}\s+\d{5}(-\d{4})?\b/.test(address)) {
-    return "united-states";
+  const parts = address
+    .split(",")
+    .map((s) => s.replace(/[\d-]+$/, "").trim())
+    .filter(Boolean);
+  if (/\b[A-Z]{2}\s+\d{5}(-\d{4})?$/.test(address)) return "united-states";
+  for (const part of parts.slice(-2).reverse()) {
+    const slug = COUNTRY_NAME_TO_SLUG[part];
+    if (slug) return slug;
   }
-  // 2. Longest country-name match. Search the whole address (not just the last
-  //    segment) because some Google addresses put country mid-string.
-  let best: { slug: string; len: number } | null = null;
-  for (const [name, slug] of Object.entries(COUNTRY_NAME_TO_SLUG)) {
-    // Match country name as a whole token (word boundaries) for non-symbol names.
-    // For names with non-Latin or special chars, fall back to plain includes.
-    const isAscii = /^[A-Za-z ]+$/.test(name);
-    const found = isAscii
-      ? new RegExp(`(?:^|[,\\s])${name}(?:[,\\s]|$)`).test(address)
-      : address.includes(name);
-    if (found && (!best || name.length > best.len)) {
-      best = { slug, len: name.length };
+  return undefined;
+}
+
+function insideRing(lng: number, lat: number, ring: Ring): boolean {
+  let inside = false;
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+    const [xi, yi] = ring[i]!;
+    const [xj, yj] = ring[j]!;
+    if (yi > lat !== yj > lat && lng < ((xj - xi) * (lat - yi)) / (yj - yi) + xi) {
+      inside = !inside;
+    }
+  }
+  return inside;
+}
+
+// Coastal pins can fall just outside the outline, so fall back to the nearest
+// border point within about 50 km.
+function countryFromCoords(lat: number, lng: number): string | undefined {
+  for (const { slug, rings, box } of BORDERS) {
+    if (lng < box[0] || lat < box[1] || lng > box[2] || lat > box[3]) continue;
+    if (
+      insideRing(lng, lat, rings[0]!) &&
+      !rings.slice(1).some((hole) => insideRing(lng, lat, hole))
+    ) {
+      return slug;
+    }
+  }
+  let best: { slug: string; d: number } | undefined;
+  const kx = Math.cos((lat * Math.PI) / 180);
+  for (const { slug, rings, box } of BORDERS) {
+    if (lng < box[0] - 1 || lat < box[1] - 1 || lng > box[2] + 1 || lat > box[3] + 1) continue;
+    for (const [x, y] of rings[0]!) {
+      const d = Math.hypot((x - lng) * kx, y - lat);
+      if (d < 0.45 && (!best || d < best.d)) best = { slug, d };
     }
   }
   return best?.slug;
 }
 
-function countryFromCoords(lat: number, lng: number): string | undefined {
-  for (const [slug, lonMin, latMin, lonMax, latMax] of COUNTRY_BBOXES) {
-    if (lng >= lonMin && lng <= lonMax && lat >= latMin && lat <= latMax) {
-      return slug;
-    }
-  }
-  return undefined;
+function deriveCountry(p: RawPlace): string {
+  return (
+    (p.address ? countryFromAddress(p.address) : undefined) ??
+    countryFromCoords(p.lat, p.lng) ??
+    "unknown"
+  );
 }
 
-function deriveCountry(p: RawPlace): string {
-  if (p.address) {
-    const fromAddr = countryFromAddress(p.address);
-    if (fromAddr) return fromAddr;
-  }
-  const fromCoords = countryFromCoords(p.lat, p.lng);
-  if (fromCoords) return fromCoords;
-  return "unknown";
+// ── Published ids and links ─────────────────────────────────────────────
+
+function publicId(rawId: string): string {
+  return `p_${createHash("sha256").update(rawId).digest("hex").slice(0, 12)}`;
+}
+
+// A plain Google Maps search. The exported links carry Google's own place ids.
+function mapsUrl(p: RawPlace): string {
+  const query = p.address ? `${p.name}, ${p.address}` : `${p.lat},${p.lng}`;
+  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
 }
 
 // ── List → semantic resolution ──────────────────────────────────────────
 
-function aggregateFromLists(listIds: string[]): {
+function aggregateFromLists(
+  listIds: string[],
+  mapping: Record<string, ListMeta>,
+): {
   category?: string;
   categories: string[];
   status?: "visited" | "want-to-go" | "favorite";
   tags: string[];
-  scopes: string[];
-  publicByDefault: boolean;
-  primaryScope?: string;
-  drop: boolean;
 } {
   const tags = new Set<string>();
-  const scopes = new Set<string>();
   const categories = new Set<string>();
   let category: string | undefined;
   let categoryRank = -1;
   let status: ListMeta["status"] | undefined;
   let statusRank = -1;
-  let publicByDefault = true;
-  let primaryScope: string | undefined;
-  let drop = false;
 
   for (const lid of listIds) {
-    const meta = LIST_MAPPING[lid];
+    const meta = mapping[lid];
     if (!meta) continue;
-    if (meta.drop) drop = true;
 
     // Category — track all + pick most specific as primary.
     if (meta.category) {
@@ -390,15 +373,6 @@ function aggregateFromLists(listIds: string[]): {
 
     // Tags — union
     for (const t of meta.tags ?? []) tags.add(t);
-
-    // Scope — first explicit scope wins as primary; all collected.
-    if (meta.scope) {
-      scopes.add(meta.scope);
-      if (!primaryScope) primaryScope = meta.scope;
-    }
-
-    // Public — AND
-    if (meta.publicByDefault === false) publicByDefault = false;
   }
 
   return {
@@ -406,21 +380,20 @@ function aggregateFromLists(listIds: string[]): {
     categories: [...categories],
     status,
     tags: [...tags],
-    scopes: [...scopes],
-    publicByDefault,
-    primaryScope,
-    drop,
   };
 }
 
 // ── Main ────────────────────────────────────────────────────────────────
 
 async function main() {
-  // All inputs read in parallel.
-  const [places, lists, overridesRaw, overridesLegacyRaw, listOverridesRaw, customListsRaw] =
+  const dryRun = process.argv.includes("--dry-run");
+  const rules = loadPublishRules();
+  const places = readSource<RawPlace[]>("raw", "_raw-places.json");
+  const lists = readSource<RawList[]>("raw", "_raw-lists.json");
+  const mapping: Record<string, ListMeta> = { ...LIST_MAPPING, ...rules.lists };
+
+  const [overridesRaw, overridesLegacyRaw, listOverridesRaw, customListsRaw] =
     await Promise.all([
-      readJsonFile<RawPlace[]>("public/data/world/_raw-places.json"),
-      readJsonFile<RawList[]>("public/data/world/_raw-lists.json"),
       readJsonFile<Record<string, unknown>>("public/data/world/overrides.json"),
       readJsonFile<Record<string, unknown>>("public/data/world/notes.json"),
       readJsonFile<Record<string, ListOverride>>(
@@ -430,9 +403,6 @@ async function main() {
         "public/data/world/custom-lists.json",
       ),
     ]);
-  if (!places || !lists) {
-    throw new Error("Missing _raw-places.json or _raw-lists.json. Run resolve-places first.");
-  }
 
   const overridesSrc = overridesRaw ?? overridesLegacyRaw ?? {};
   const overrides = Object.fromEntries(
@@ -448,68 +418,58 @@ async function main() {
       `${Object.keys(customLists).length} custom lists`,
   );
 
-  // 1. Sanity-check list mapping coverage
-  const mappedIds = new Set(Object.keys(LIST_MAPPING));
-  const rawIds = new Set(lists.map((l) => l.id));
-  const unmapped = [...rawIds].filter((id) => !mappedIds.has(id));
-  const extraMapped = [...mappedIds].filter((id) => !rawIds.has(id));
+  // 1. Every list needs an entry, so a new one can't slip through unnoticed.
+  const excludedLists = new Set(rules.excludeLists);
+  const unmapped = lists
+    .map((l) => l.id)
+    .filter((id) => !mapping[id] && !excludedLists.has(id));
   if (unmapped.length > 0) {
-    console.log(`\n⚠ Unmapped list IDs (will be ignored):\n  ${unmapped.join("\n  ")}`);
-  }
-  if (extraMapped.length > 0) {
-    console.log(`\n⚠ Mapping entries with no source list:\n  ${extraMapped.join("\n  ")}`);
+    throw new Error(`Lists without a mapping: ${unmapped.join(", ")}`);
   }
 
-  const enriched: EnrichedPlace[] = [];
-  const droppedCount = { byList: 0, byOverride: 0 };
-
+  // 2. Apply the publish rules, then enrich what's left.
+  const approved = new Set(rules.approved);
+  const excluded = new Set(Object.values(rules.groups).flat());
+  const published: EnrichedPlace[] = [];
+  let unreviewed = 0;
   for (const p of places) {
-    const agg = aggregateFromLists(p.listIds);
-    if (agg.drop) {
-      droppedCount.byList++;
+    if (excluded.has(p.id) || p.listIds.some((l) => excludedLists.has(l))) continue;
+    if (!approved.has(p.id)) {
+      unreviewed++;
       continue;
     }
-    const ov = overrides[p.id];
-    if (ov?.hidden) {
-      droppedCount.byOverride++;
-      continue;
-    }
+    const id = publicId(p.id);
+    const ov = overrides[id];
+    if (ov?.hidden) continue;
 
-    const base: EnrichedPlace = {
-      id: p.id,
-      ftid: p.ftid,
-      name: p.name,
-      title: p.title,
-      lat: p.lat,
-      lng: p.lng,
-      address: p.address,
-      country: deriveCountry(p),
-      category: agg.category,
-      categories: agg.categories,
-      status: agg.status ?? "unknown",
-      tags: agg.tags,
-      scope: agg.primaryScope,
-      scopes: agg.scopes,
-      googleMapsUrl: p.googleMapsUrl,
-      listIds: p.listIds,
-      takeoutNotes: p.takeoutNotes,
-      publicByDefault: agg.publicByDefault,
-    };
-    enriched.push(applyOverrideToEnriched(base, ov));
+    const agg = aggregateFromLists(p.listIds, mapping);
+    const enriched = applyOverrideToEnriched(
+      {
+        id,
+        name: p.name,
+        lat: p.lat,
+        lng: p.lng,
+        address: p.address,
+        country: deriveCountry(p),
+        category: agg.category,
+        categories: agg.categories,
+        status: agg.status ?? "unknown",
+        tags: agg.tags,
+        googleMapsUrl: mapsUrl(p),
+        listIds: p.listIds,
+      },
+      ov,
+    );
+    if (enriched.publicByDefault === false) continue;
+    published.push(enriched);
   }
-
-  console.log(
-    `\nEnrichment: ${enriched.length} kept, ` +
-      `${droppedCount.byList} dropped (list-flagged), ` +
-      `${droppedCount.byOverride} dropped (override.hidden)`,
-  );
-
-  // Private places (publicByDefault: false) never leave this machine. The
-  // output JSON is committed to a public repo and served verbatim from
-  // /public, so filter them out before anything below derives from it —
-  // stats, index, and list memberships all flow from this array.
-  const privateCount = enriched.filter((p) => !p.publicByDefault).length;
-  const published = enriched.filter((p) => p.publicByDefault);
+  if (new Set(published.map((p) => p.id)).size !== published.length) {
+    throw new Error("Two places share a published id.");
+  }
+  console.log(`\nPublishing ${published.length} places.`);
+  if (unreviewed > 0) {
+    console.log(`${unreviewed} new places are not approved yet and were left out.`);
+  }
 
   // 3. Stats
   const byCountry = new Map<string, number>();
@@ -536,9 +496,7 @@ async function main() {
     console.log(`  ${String(n).padStart(4)}  ${s}`);
   }
 
-  console.log(`\nPrivate places excluded from output: ${privateCount}`);
-
-  // 4. Build per-country index for fast UI loading
+  // Per-country index
   const byCountryIdx: Record<string, string[]> = {};
   for (const p of published) {
     const arr = byCountryIdx[p.country] ?? [];
@@ -557,8 +515,7 @@ async function main() {
 
   const autoListsMerged = lists
     .map((l) => {
-      const meta = LIST_MAPPING[l.id];
-      if (meta?.drop) return null;
+      const meta = mapping[l.id];
       const ov = listOverrides[l.id];
       if (ov?.hidden) return null;
       const placeIds = memberPlaceIds.get(l.id) ?? [];
@@ -596,36 +553,28 @@ async function main() {
 
   console.log(`\nLists kept: ${enrichedLists.length} / ${lists.length}`);
 
-  // 6. Write outputs. internalNote is admin-only — it must never reach the
-  // published JSON, which is committed to a public repo and shipped to the
-  // client bundle. It stays in overrides.json, which the admin reads directly.
-  const sanitized = published.map(({ internalNote: _drop, ...p }) => p);
-  await writeFile("public/data/world/places.json", JSON.stringify(sanitized, null, 2));
-  await writeFile("public/data/world/lists.json", JSON.stringify(enrichedLists, null, 2));
-  await writeFile(
-    "public/data/world/index.json",
-    JSON.stringify(
-      {
-        totalPlaces: published.length,
-        privateCount,
-        byCountry: Object.fromEntries(
-          countrySorted.map(([k, v]) => [k, v]),
-        ),
-        byCategory: Object.fromEntries(
-          catSorted.map(([k, v]) => [k ?? "_uncategorized", v]),
-        ),
-        byStatus: Object.fromEntries(byStatus),
-        countryToPlaceIds: byCountryIdx,
-      },
-      null,
-      2,
-    ),
+  // 4. Write outputs. internalNote and updatedAt are for the admin only.
+  const sanitized = published.map(
+    ({ internalNote: _note, updatedAt: _date, publicByDefault: _public, ...p }) => p,
   );
-
-  console.log("\nWrote:");
-  console.log("  public/data/world/places.json (enriched)");
-  console.log("  public/data/world/lists.json  (filtered + labeled)");
-  console.log("  public/data/world/index.json  (country/category index)");
+  const index = {
+    totalPlaces: published.length,
+    byCountry: Object.fromEntries(countrySorted),
+    byCategory: Object.fromEntries(
+      catSorted.map(([k, v]) => [k ?? "_uncategorized", v]),
+    ),
+    byStatus: Object.fromEntries(byStatus),
+    countryToPlaceIds: byCountryIdx,
+  };
+  if (dryRun) {
+    console.log("\nDry run, nothing written.");
+    return;
+  }
+  const outputs = { places: sanitized, lists: enrichedLists, index };
+  for (const [name, data] of Object.entries(outputs)) {
+    await writeFile(`public/data/world/${name}.json`, JSON.stringify(data, null, 2));
+  }
+  console.log("\nWrote places.json, lists.json and index.json to public/data/world.");
 }
 
 main().catch((e) => {

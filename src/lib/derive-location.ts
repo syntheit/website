@@ -127,12 +127,8 @@ export function deriveLocation(slug: string): Location | null {
     name: countryLabel(slug),
     type: "country",
     region: "Other",
-    status: placeCount > 0 ? "visited" : "want-to-visit",
-    placeCount,
     meta: {},
     viewport,
-    availableCategories: [],
-    availableLists: [],
     notes: [],
   };
 }

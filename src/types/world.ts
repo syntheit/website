@@ -1,8 +1,6 @@
 export interface Place {
   id: string;
-  ftid: string;
   name: string;
-  title: string;
   lat: number;
   lng: number;
   address?: string;
@@ -11,12 +9,10 @@ export interface Place {
   categories: string[];
   status: "visited" | "want-to-go" | "favorite" | "unknown";
   tags: string[];
-  scope?: string;
-  scopes: string[];
   googleMapsUrl: string;
   listIds: string[];
-  takeoutNotes: string[];
-  publicByDefault: boolean;
+  /** Only set by an admin override. */
+  publicByDefault?: boolean;
   note?: string;
   rating?: number;
   lastVisited?: string;
@@ -47,7 +43,6 @@ export interface List {
 
 export interface WorldIndex {
   totalPlaces: number;
-  privateCount: number;
   byCountry: Record<string, number>;
   byCategory: Record<string, number>;
   byStatus: Record<string, number>;

@@ -3,7 +3,6 @@ import {
   Globe,
   BookOpen,
   Lightbulb,
-  MapPin,
   Gamepad,
   FileText,
   Heart,
@@ -22,7 +21,6 @@ export const tabs = [
   { id: "coding", name: "Coding", icon: Code },
   { id: "languages", name: "Languages", icon: Globe },
   { id: "wikipedia", name: "Wikipedia", icon: BookOpen },
-  { id: "google-maps-lists", name: "Google Maps Lists", icon: MapPin },
   { id: "games", name: "Games", icon: Gamepad },
   { id: "articles", name: "Articles", icon: FileText },
   { id: "health", name: "Health", icon: Heart },
@@ -43,12 +41,6 @@ export const resources = {
       description:
         "A GitHub repository with a curated list of project-based tutorials for various programming languages.",
       url: "https://github.com/practical-tutorials/project-based-learning",
-    },
-    {
-      title: "Awesome Piracy",
-      description:
-        "Curated list of piracy-related resources, tools, and sites hosted on GitHub Pages.",
-      url: "https://shakil-shahadat.github.io/awesome-piracy",
     },
     {
       title: "Android FOSS",
@@ -108,14 +100,6 @@ export const resources = {
       description: "Linux security research and exploitation techniques.",
       url: "https://lock.cmpxchg8b.com/linux123.html",
       category: "Security",
-      featured: false,
-    },
-    {
-      title: "Microsoft & Windows Activation Scripts",
-      description:
-        "Open source scripts for activating Windows & other Microsoft software.",
-      url: "https://github.com/massgravel/Microsoft-Activation-Scripts",
-      category: "Tools",
       featured: false,
     },
     {
@@ -518,12 +502,6 @@ export const resources = {
       description:
         "Landmark observation tower in Guangzhou, China, and one of the world’s tallest towers.",
       url: "https://en.wikipedia.org/wiki/Canton_Tower",
-    },
-    {
-      title: "French petitions against age-of-consent laws",
-      description:
-        "Historical efforts in France to change or abolish age-of-consent laws, especially in the late 20th century.",
-      url: "https://en.wikipedia.org/wiki/French_petitions_against_age-of-consent_laws",
     },
     {
       title: "December 2001 riots in Argentina",
@@ -2140,14 +2118,6 @@ export const resources = {
       featured: false,
     },
     {
-      title: "Recreational Drug Tourism",
-      description:
-        "Travel for the purpose of using drugs that are illegal or restricted in one's home country.",
-      url: "https://en.wikipedia.org/wiki/Recreational_drug_tourism",
-      category: "Travel",
-      featured: false,
-    },
-    {
       title: "Ayahuasca",
       description:
         "Traditional South American psychedelic brew made from plants, used in spiritual and healing ceremonies.",
@@ -2273,168 +2243,6 @@ export const resources = {
         "Comprehensive list of over 2,600 National Historic Landmarks across all 50 US states, representing the most significant historic properties in America.",
       url: "https://en.wikipedia.org/wiki/List_of_U.S._National_Historic_Landmarks_by_state",
       category: "American History",
-      featured: false,
-    },
-  ],
-  "google-maps-lists": [
-    {
-      title: "Restaurants to Go To",
-      description:
-        "Curated list of restaurants to visit, organized by location and cuisine type.",
-      url: "https://maps.app.goo.gl/JDJYLvJccNWNkeGS7",
-      category: "Food",
-      featured: false,
-    },
-    {
-      title: "Restaurants (Recommended)",
-      description:
-        "Personal recommendations of restaurants that have been visited and highly recommended.",
-      url: "https://maps.app.goo.gl/u2HhynD4SEHeZZ1MA",
-      category: "Food",
-      featured: false,
-    },
-    {
-      title: "Cafes to Go To",
-      description:
-        "Collection of cafes worth visiting, perfect for coffee lovers and casual dining.",
-      url: "https://maps.app.goo.gl/qWfn8nxv6FJx5LKm7",
-      category: "Food",
-      featured: false,
-    },
-    {
-      title: "Bars to Go To",
-      description:
-        "Curated selection of bars and pubs for nightlife and socializing.",
-      url: "https://maps.app.goo.gl/fKEAovBKsPs3XmAaA",
-      category: "Nightlife",
-      featured: false,
-    },
-    {
-      title: "Cultural Centers",
-      description:
-        "Important cultural centers and institutions around the world.",
-      url: "https://maps.app.goo.gl/hkCGFth4GwpHADo78",
-      category: "Culture",
-      featured: false,
-    },
-    {
-      title: "Brazil 🇧🇷",
-      description: "Points of interest and destinations across Brazil.",
-      url: "https://maps.app.goo.gl/5rXi7bfAxLksMCRU7",
-      category: "Travel",
-      featured: false,
-    },
-    {
-      title: "Bars",
-      description: "Additional collection of bars and drinking establishments.",
-      url: "https://maps.app.goo.gl/5nzqzJEKVkFccnBEA",
-      category: "Nightlife",
-      featured: false,
-    },
-    {
-      title: "Uruguay 🇺🇾",
-      description: "Destinations and attractions throughout Uruguay.",
-      url: "https://maps.app.goo.gl/MpiSVksGHsJMCnVBA",
-      category: "Travel",
-      featured: false,
-    },
-    {
-      title: "Argentina 🇦🇷",
-      description: "Key locations and points of interest across Argentina.",
-      url: "https://maps.app.goo.gl/Czr4EndrCXUpUGHD7",
-      category: "Travel",
-      featured: false,
-    },
-    {
-      title: "Poland 🇵🇱",
-      description: "Destinations and attractions throughout Poland.",
-      url: "https://maps.app.goo.gl/gRJ1JD7LAQytBqNx8",
-      category: "Travel",
-      featured: false,
-    },
-    {
-      title: "Paraguay 🇵🇾",
-      description: "Points of interest and destinations in Paraguay.",
-      url: "https://maps.app.goo.gl/omFehCW65uwMEQU96",
-      category: "Travel",
-      featured: false,
-    },
-    {
-      title: "Cafes",
-      description: "Additional collection of cafes and coffee shops.",
-      url: "https://maps.app.goo.gl/kem941aCJqVd7Uns5",
-      category: "Food",
-      featured: false,
-    },
-    {
-      title: "Museums",
-      description: "Collection of museums and cultural institutions.",
-      url: "https://maps.app.goo.gl/9H2gDimwsyGCopzj7",
-      category: "Culture",
-      featured: false,
-    },
-    {
-      title: "Museums to Go To",
-      description: "Curated list of museums worth visiting around the world.",
-      url: "https://maps.app.goo.gl/Mi7DfMz7CTcNDLeS9",
-      category: "Culture",
-      featured: false,
-    },
-    {
-      title: "Canada 🇨🇦",
-      description: "Destinations and attractions across Canada.",
-      url: "https://maps.app.goo.gl/P8VM94oZx3FKddHw5",
-      category: "Travel",
-      featured: false,
-    },
-    {
-      title: "Hungary 🇭🇺",
-      description: "Points of interest and destinations in Hungary.",
-      url: "https://maps.app.goo.gl/m4txoJFDbLFULjNw8",
-      category: "Travel",
-      featured: false,
-    },
-    {
-      title: "Slovakia 🇸🇰",
-      description: "Destinations and attractions throughout Slovakia.",
-      url: "https://maps.app.goo.gl/eRL9x9eor57na8CX8",
-      category: "Travel",
-      featured: false,
-    },
-    {
-      title: "Austria 🇦🇹",
-      description: "Key locations and points of interest across Austria.",
-      url: "https://maps.app.goo.gl/ZtxKxTEq5GxkyzTv9",
-      category: "Travel",
-      featured: false,
-    },
-    {
-      title: "Moldova 🇲🇩",
-      description: "Destinations and attractions in Moldova.",
-      url: "https://maps.app.goo.gl/MVANy4uvV6KwhrD57",
-      category: "Travel",
-      featured: false,
-    },
-    {
-      title: "Belgium 🇧🇪",
-      description: "Points of interest and destinations across Belgium.",
-      url: "https://maps.app.goo.gl/mryG4ym62dV9n2X58",
-      category: "Travel",
-      featured: false,
-    },
-    {
-      title: "Hikes",
-      description:
-        "Curated collection of hiking trails and outdoor adventures.",
-      url: "https://maps.app.goo.gl/kVFUQDjBoiaEP2Ve9",
-      category: "Outdoor",
-      featured: false,
-    },
-    {
-      title: "Germany 🇩🇪",
-      description: "Destinations and attractions throughout Germany.",
-      url: "https://maps.app.goo.gl/mduMbVKsmRLm5ii46",
-      category: "Travel",
       featured: false,
     },
   ],
@@ -2647,12 +2455,6 @@ export const resources = {
       url: "https://www.wsj.com/business/hospitality/a-trip-to-cosmcs-mcdonalds-new-space-themed-takeout-chain-19bb8ed2",
     },
     {
-      title: "Quote of the Day – Guido Fawkes blog",
-      description:
-        "Political blog post featuring a notable quote from April 2011.",
-      url: "https://order-order.com/2011/04/18/quote-of-the-day-426/",
-    },
-    {
       title: "Berlusconi’s gaffes and quotes (Reuters)",
       description:
         "Collection of memorable gaffes, quips, and quotes from Silvio Berlusconi.",
@@ -2693,12 +2495,6 @@ export const resources = {
       description:
         "Report on a runner being blocked after geotagging activity in North Korea, raising questions about platform policy and geopolitical sensitivity.",
       url: "https://www.dcrainmaker.com/2025/03/strava-bans-user-for-running-in-north-korea.html",
-    },
-    {
-      title: "Cuevas: knights of the free market",
-      description:
-        "Opinion/deep-dive piece profiling libertarian influencers using knightly metaphor to critique modern economics.",
-      url: "https://www.bowtiedmara.io/p/cuevas-the-knights-of-the-free-market",
     },
     {
       title: "Milei gives Italian PM a figurine of himself",
@@ -3257,13 +3053,6 @@ export const resources = {
       featured: false,
     },
     {
-      title: "KRLD.pl",
-      description: "Polish radio station website and online platform.",
-      url: "https://krld.pl/krldpl/home.php",
-      category: "Media",
-      featured: false,
-    },
-    {
       title: "PlatesMania",
       description:
         "Database and community for license plate enthusiasts and collectors.",
@@ -3754,12 +3543,6 @@ export const resources = {
       url: "https://en.wikipedia.org/wiki/Galton%E2%80%93Watson_process",
     },
     {
-      title: "freemediaheckyeah",
-      description:
-        "A comprehensive collection of free online resources for media, software, and educational content.",
-      url: "https://fmhy.net/",
-    },
-    {
       title: "Wimpy",
       description:
         "A French Wikipedia article about J. Wellington Wimpy, the hamburger-loving character from the Popeye comics.",
@@ -4008,14 +3791,6 @@ export const resources = {
         "Language exchange platform connecting people worldwide for language learning and cultural exchange.",
       url: "https://mundolingo.org/",
       category: "Education",
-      featured: false,
-    },
-    {
-      title: "Are We Libad Waitayet",
-      description:
-        "Website with unknown content, appears to be a personal or experimental project.",
-      url: "https://arewelibadwaitayet.com/",
-      category: "Miscellaneous",
       featured: false,
     },
     {

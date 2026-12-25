@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Search, X, Menu, Globe } from "lucide-react";
+import { world } from "@/content/world";
 import { locations, REGION_ORDER, type Location } from "@/data/world-data";
 import {
   WORLD_INDEX,
@@ -14,6 +15,7 @@ import {
   autoGenCountriesForSidebar,
   type SidebarCountry,
 } from "@/lib/derive-location";
+import { resourcesForCountry } from "@/lib/resources";
 
 const AUTO_GEN_COUNTRIES: SidebarCountry[] = autoGenCountriesForSidebar();
 
@@ -54,7 +56,13 @@ export function WorldSidebar() {
   const [mobileOpen, setMobileOpen] = useState(false);
 
   const countries = useMemo(
-    () => locations.filter((l) => l.type === "country"),
+    () =>
+      locations.filter(
+        (l) =>
+          l.type === "country" &&
+          ((LIVE_COUNTS[l.slug] ?? 0) > 0 ||
+            resourcesForCountry(l.slug).length > 0),
+      ),
     [],
   );
 
@@ -155,11 +163,9 @@ export function WorldSidebar() {
         </div>
       </div>
 
-      {/* Summary count */}
-      <div className="px-5 pb-3 font-mono text-[11px] text-[#7A5C42]">
-        {countries.length + AUTO_GEN_COUNTRIES.length} countries ·{" "}
-        {WORLD_INDEX.totalPlaces} places
-      </div>
+      <p className="px-5 pb-3 text-[12px] leading-[1.5] text-[#7A5C42]">
+        {world.intro}
+      </p>
 
       {/* Region groups */}
       <div className="flex-1 overflow-y-auto pb-5">

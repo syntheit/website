@@ -8,7 +8,7 @@
  * - Status: "visited" > "favorite" > "want-to-go". (Visited wins on conflict.)
  *   A list with no explicit status doesn't contribute.
  * - Tags: union of all list tags.
- * - publicByDefault: AND across all lists (any list saying false makes it private).
+ * What may be published is decided separately: see source-dir.ts.
  */
 
 export interface ListMeta {
@@ -16,8 +16,6 @@ export interface ListMeta {
   status?: "visited" | "want-to-go" | "favorite";
   tags?: string[];
   scope?: string;          // a country/city slug this list is anchored to
-  publicByDefault?: boolean;
-  drop?: boolean;          // drop these entirely from the world dataset
   label: string;           // human-readable name for UI
 }
 
@@ -34,14 +32,6 @@ export const LIST_MAPPING: Record<string, ListMeta> = {
   "libraries": { category: "libraries", status: "visited", label: "Libraries" },
   "hikes": { category: "hikes", status: "visited", label: "Hikes" },
   "photo-spots": { category: "photo-spots", status: "visited", label: "Photo Spots" },
-  "street-signs": { status: "visited", tags: ["street-sign"], label: "Street Signs" },
-  "urbex": { status: "visited", tags: ["urbex"], label: "Urbex" },
-  "hostels": { status: "visited", tags: ["hostel", "accommodation"], label: "Hostels" },
-  "accomodations": { status: "visited", tags: ["accommodation"], label: "Accommodations" },
-  "granja": { category: "stores", status: "visited", tags: ["granja"], label: "Granja" },
-  "ba-granjas": { category: "stores", status: "visited", tags: ["granja"], scope: "buenos-aires", label: "BA Granjas" },
-  "dc-embassies": { status: "visited", tags: ["embassy"], scope: "dc", label: "DC Embassies" },
-  "ugliest-buildings-in-dc": { status: "visited", tags: ["landmark", "ugly"], scope: "dc", label: "Ugliest Buildings in DC" },
   "borders": { status: "visited", tags: ["border", "geographic-curiosity"], label: "Borders" },
 
   // ── Category-axis: want-to-go ──
@@ -113,13 +103,6 @@ export const LIST_MAPPING: Record<string, ListMeta> = {
   // ── Status-only meta lists ──
   "want-to-go": { status: "want-to-go", label: "Want to Go" },
   "favorite-places": { status: "favorite", label: "Favorites" },
-  "saved-for-later": { drop: true, label: "Saved for later (articles)" },
-
-  // ── Private / personal ──
-  "friends": { publicByDefault: false, tags: ["friends"], label: "Friends" },
-
-  // ── Drop ──
-  "images": { drop: true, label: "Images (articles)" },
 };
 
 // Status precedence (most committed wins): visited > favorite > want-to-go

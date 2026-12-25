@@ -1,5 +1,5 @@
 /**
- * Survey the resolved places dataset and print a human-readable report:
+ * Survey the raw places in $WORLD_SOURCE_DIR and print a human-readable report:
  * - Coverage stats (resolved / failed)
  * - Top countries by place count (from address-derived country hint)
  * - List membership distribution
@@ -9,7 +9,7 @@
  * Run: npx tsx scripts/survey-places.ts
  */
 
-import { readFile } from "fs/promises";
+import { readSource } from "./source-dir";
 
 interface FinalPlace {
   id: string;
@@ -32,13 +32,9 @@ interface List {
   placeIds: string[];
 }
 
-async function main() {
-  const places: FinalPlace[] = JSON.parse(
-    await readFile("public/data/world/places.json", "utf-8"),
-  );
-  const lists: List[] = JSON.parse(
-    await readFile("public/data/world/lists.json", "utf-8"),
-  );
+function main() {
+  const places = readSource<FinalPlace[]>("raw", "_raw-places.json");
+  const lists = readSource<List[]>("raw", "_raw-lists.json");
 
   console.log("══════════════════════════════════════════");
   console.log("  PLACES SURVEY");
@@ -65,7 +61,7 @@ async function main() {
   console.log();
 
   // ── List distribution ──
-  console.log("Lists (sorted by place count, all 87):");
+  console.log("Lists (sorted by place count):");
   const listsSorted = [...lists].sort((a, b) => b.placeCount - a.placeCount);
   for (const l of listsSorted) {
     console.log(`  ${String(l.placeCount).padStart(4)}  ${l.id.padEnd(28)} (${l.label})`);
@@ -106,7 +102,4 @@ async function main() {
   }
 }
 
-main().catch((e) => {
-  console.error(e);
-  process.exit(1);
-});
+main();

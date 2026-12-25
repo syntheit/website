@@ -131,17 +131,6 @@ export function PlaceDetail({ place, onClose }: Props) {
           </div>
         )}
 
-        {place.takeoutNotes.length > 0 && !place.note && (
-          <div>
-            <div className="text-[10px] uppercase tracking-[1.5px] text-[#7A5C42] font-semibold mb-1">
-              From Google Maps
-            </div>
-            <p className="text-[13px] text-[#7A5C42] italic">
-              {place.takeoutNotes.join(" · ")}
-            </p>
-          </div>
-        )}
-
         {place.address && (
           <div>
             <div className="text-[10px] uppercase tracking-[1.5px] text-[#D4581A] font-semibold mb-1">

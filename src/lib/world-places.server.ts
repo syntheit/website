@@ -13,8 +13,7 @@ import { readOverrides } from "./admin/overrides-store";
  * admin's `revalidateTag("world-data")` busts the cache below.
  *
  * Dropped from the result:
- *   - places with `publicByDefault === false` (private; the base JSON already
- *     excludes these, but an override could flip a public place private)
+ *   - places an override sets to `publicByDefault: false`
  *   - places an override marks `hidden`
  *
  * Server-only: `readOverrides` touches the filesystem, and the merged list can
@@ -30,11 +29,11 @@ export const getPublicPlaces = unstable_cache(
       if (ov?.hidden) continue;
       const merged = applyOverride(place, ov);
       if (merged.publicByDefault === false) continue;
-      // internalNote is admin-only and must never reach the client bundle —
-      // applyOverride copies it through from the override, so strip it here
-      // (mirrors the enrich script's sanitize step).
-      const { internalNote: _drop, ...publicPlace } = merged;
-      void _drop;
+      // Admin-only fields must never reach the client bundle. applyOverride
+      // copies them through from the override, so strip them here (mirrors the
+      // enrich script's sanitize step).
+      const { internalNote, updatedAt, publicByDefault, ...publicPlace } = merged;
+      void [internalNote, updatedAt, publicByDefault];
       out.push(publicPlace);
     }
     return out;

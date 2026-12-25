@@ -11,7 +11,10 @@
  * auto-generated Pexels `alt`. Schema:
  *
  *   { "12345678": { "location": "Salinas Grandes, Jujuy",
- *                   "description": "Optional better alt text" } }
+ *                   "description": "Optional better alt text" },
+ *     "87654321": { "hidden": true } }
+ *
+ * `hidden` keeps a photo that is in the collection off the site.
  *
  * Failure modes & fallbacks:
  *   - PEXELS_* env vars missing  → use the committed snapshot
@@ -42,6 +45,7 @@ export interface Photo {
 export interface PhotoOverride {
   location?: string;
   description?: string;
+  hidden?: boolean;
 }
 
 interface PexelsMedia {
@@ -144,12 +148,17 @@ export async function fetchPexelsCollection(
   return out;
 }
 
+/** Drop the photos `photo-overrides.json` marks as hidden. */
+export function visiblePhotos(photos: Photo[]): Photo[] {
+  return photos.filter((p) => !OVERRIDES[String(p.id)]?.hidden);
+}
+
 /**
- * Merge `photo-overrides.json` on top of a photo list. Mutates a copy;
- * input is left intact. Missing keys = pass-through.
+ * Merge `photo-overrides.json` on top of a photo list, without the hidden
+ * ones. Mutates a copy; input is left intact. Missing keys = pass-through.
  */
 export function applyOverrides(photos: Photo[]): Photo[] {
-  return photos.map((p) => {
+  return visiblePhotos(photos).map((p) => {
     const o = OVERRIDES[String(p.id)];
     if (!o) return p;
     return {

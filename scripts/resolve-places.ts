@@ -2,10 +2,11 @@
  * Resolve Google Maps Takeout CSVs into a structured places dataset.
  *
  * Input:  /tmp/takeout/Takeout/Saved/*.csv
- * Output: public/data/world/places.json (one entry per unique place)
- *         public/data/world/lists.json (list metadata + place IDs per list)
- *         scripts/.cache/places-cache.json (per-FTID resolved data; resumable)
- *         scripts/.cache/places-failed.json (FTIDs we couldn't resolve)
+ * Output, all under $WORLD_SOURCE_DIR (see source-dir.ts):
+ *         raw/_raw-places.json (one entry per unique place)
+ *         raw/_raw-lists.json (list metadata + place IDs per list)
+ *         cache/places-cache.json (per-FTID resolved data; resumable)
+ *         cache/places-failed.json (FTIDs we couldn't resolve)
  *
  * Run inside `nix develop` (PUPPETEER_EXECUTABLE_PATH must be set):
  *   npx tsx scripts/resolve-places.ts
@@ -18,14 +19,15 @@ import { existsSync } from "fs";
 import { join } from "path";
 import { createHash } from "crypto";
 import puppeteer, { type Browser, type Page } from "puppeteer";
+import { loadPublishRules, sourcePath } from "./source-dir";
 
 // ── Config ──────────────────────────────────────────────────────────────
 
 const TAKEOUT_DIR = "/tmp/takeout/Takeout/Saved";
-const CACHE_DIR = "scripts/.cache";
+const CACHE_DIR = sourcePath("cache");
 const CACHE_FILE = join(CACHE_DIR, "places-cache.json");
 const FAILED_FILE = join(CACHE_DIR, "places-failed.json");
-const OUT_DIR = "public/data/world";
+const OUT_DIR = sourcePath("raw");
 const OUT_PLACES = join(OUT_DIR, "_raw-places.json");
 const OUT_LISTS = join(OUT_DIR, "_raw-lists.json");
 
@@ -263,6 +265,8 @@ function sleep(ms: number): Promise<void> {
 
 async function main() {
   // 1. Read all CSVs
+  loadPublishRules(); // stop now if the source folder is incomplete
+
   const files = (await readdir(TAKEOUT_DIR)).filter((f) => f.endsWith(".csv"));
   console.log(`Found ${files.length} CSV files in ${TAKEOUT_DIR}`);
 

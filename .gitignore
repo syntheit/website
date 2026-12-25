@@ -48,7 +48,9 @@ yarn-error.log*
 
 # photography files
 /public/images
-# World places data pipeline
+# World places data pipeline. The raw files live outside the repo
+# (WORLD_SOURCE_DIR); these patterns are a safety net.
 scripts/.cache/
-public/data/world/_raw-*.json
+_raw-*.json
+*exclusions*.json
 scripts/.probe-urls.txt

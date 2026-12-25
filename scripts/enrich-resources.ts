@@ -12,8 +12,8 @@
  * API key.
  *
  * Two on-disk caches make the run resumable:
- *   - scripts/.cache/resource-pages.json       — fetched page content per URL
- *   - scripts/.cache/resource-enrichment.json  — Claude responses per URL
+ *   - $WORLD_SOURCE_DIR/cache/resource-pages.json      — fetched page content per URL
+ *   - $WORLD_SOURCE_DIR/cache/resource-enrichment.json — Claude responses per URL
  *
  * Re-running picks up where it left off. To iterate on the prompt without
  * re-fetching pages, delete only the enrichment cache.
@@ -35,12 +35,13 @@ import { readFile, writeFile, mkdir, unlink } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { resources as RESOURCES_BY_TAB } from "../src/app/metadata/resources";
+import { sourcePath } from "./source-dir";
 
 const exec = promisify(execFile);
 
 // ── Paths ──────────────────────────────────────────────────────────────
 
-const CACHE_DIR = "scripts/.cache";
+const CACHE_DIR = sourcePath("cache");
 const PAGE_CACHE = join(CACHE_DIR, "resource-pages.json");
 const ENRICH_CACHE = join(CACHE_DIR, "resource-enrichment.json");
 const OUT_DIR = "public/data/resources";

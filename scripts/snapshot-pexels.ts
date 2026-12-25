@@ -23,7 +23,7 @@ import { config as loadEnv } from "dotenv";
 import { promises as fs } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { fetchPexelsCollection } from "../src/lib/photos";
+import { fetchPexelsCollection, visiblePhotos } from "../src/lib/photos";
 
 loadEnv();
 
@@ -92,7 +92,7 @@ async function main(): Promise<void> {
   // a fallback to ride on).
   const [fetchResult, existing] = await Promise.all([
     fetchPexelsCollection(collectionId, apiKey).then(
-      (photos) => ({ ok: true as const, photos }),
+      (photos) => ({ ok: true as const, photos: visiblePhotos(photos) }),
       (e: unknown) => ({
         ok: false as const,
         message: e instanceof Error ? e.message : String(e),
