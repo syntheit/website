@@ -1,5 +1,5 @@
 {
-  "totalPlaces": 1399,
+  "totalPlaces": 1396,
   "byCountry": {
     "argentina": 528,
     "united-states": 249,
@@ -24,7 +24,6 @@
     "chile": 4,
     "italy": 4,
     "russia": 4,
-    "ukraine": 3,
     "el-salvador": 3,
     "india": 3,
     "iran": 3,
@@ -50,8 +49,8 @@
     "yemen": 1
   },
   "byCategory": {
-    "restaurants": 522,
-    "_uncategorized": 493,
+    "restaurants": 520,
+    "_uncategorized": 492,
     "cafes": 164,
     "museums": 108,
     "bars": 54,
@@ -63,7 +62,7 @@
   },
   "byStatus": {
     "want-to-go": 636,
-    "visited": 313,
+    "visited": 310,
     "unknown": 450
   },
   "countryToPlaceIds": {
@@ -1325,11 +1324,6 @@
       "p_5e0a2b58376d",
       "p_ba465bfd7123",
       "p_8d4c801fc678"
-    ],
-    "ukraine": [
-      "p_cd7dc651dc31",
-      "p_5fa7cf64ada2",
-      "p_cf0b7fc06020"
     ],
     "poland": [
       "p_f1e797ec788b",
