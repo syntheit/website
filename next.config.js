@@ -25,6 +25,7 @@ const config = {
       // /travel and /minigames were removed in the v2 redesign.
       { source: '/travel', destination: '/world', permanent: true },
       { source: '/minigames', destination: '/', permanent: true },
+      { source: '/projects', destination: '/work', permanent: true },
       ...(process.env.NODE_ENV === 'development' ? versionRedirects : []),
     ];
   },

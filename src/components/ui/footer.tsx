@@ -1,26 +1,27 @@
-import { siteConfig } from "@/app/metadata/navigation";
-
-const links = [
-  { href: "https://www.linkedin.com/in/daniel-m-miller", text: "LinkedIn" },
-  { href: "https://github.com/syntheit", text: "GitHub" },
-  { href: "mailto:daniel@matv.io", text: "Email" },
-];
+import Link from "next/link";
+import { footer, site } from "@/content/site";
 
 export function Footer() {
   return (
-    <footer className="mx-auto w-full max-w-shell px-gutter pt-12 pb-10 flex justify-between items-end">
+    <footer className="mx-auto w-full max-w-shell px-gutter pt-12 pb-10 flex flex-wrap justify-between items-end gap-x-10 gap-y-6">
       <div>
         <div className="font-serif text-lg font-extrabold text-foreground">
-          {siteConfig.title}
+          {site.name}
         </div>
         <div className="text-[13px] text-muted-foreground mt-[6px]">
-          Buenos Aires, Argentina
+          {site.place}
         </div>
+        <Link
+          href={footer.hosting.href}
+          className="inline-block text-[13px] text-muted-foreground hover:text-rust transition-colors mt-[6px]"
+        >
+          {footer.hosting.label}
+        </Link>
       </div>
-      <div className="flex gap-5">
-        {links.map((link) => (
+      <div className="flex flex-wrap gap-x-5 gap-y-2">
+        {footer.links.map((link) => (
           <a
-            key={link.text}
+            key={link.href}
             href={link.href}
             {...(link.href.startsWith("http") && {
               target: "_blank",
@@ -28,7 +29,7 @@ export function Footer() {
             })}
             className="text-[13px] text-muted-foreground hover:text-rust transition-colors"
           >
-            {link.text}
+            {link.label}
           </a>
         ))}
       </div>

@@ -3,6 +3,7 @@
 import { useState } from "react";
 import type { Resource } from "@/components/ui/resource-card";
 import { ResourceCard } from "@/components/ui/resource-card";
+import { resources } from "@/content/resources";
 
 interface RandomResourceSelectorProps {
   allResources: Resource[];
@@ -42,10 +43,10 @@ export function RandomResourceSelector({ allResources }: RandomResourceSelectorP
         className="cursor-pointer shrink-0 bg-primary text-white rounded-full px-6 py-3 text-[13px] font-semibold hover:bg-rust transition-colors disabled:opacity-70 disabled:cursor-not-allowed whitespace-nowrap sm:w-auto w-full"
       >
         {isRolling
-          ? "Rolling..."
+          ? resources.random.rolling
           : hasRolledOnce
-            ? "Roll Again"
-            : "I'm Feeling Lucky"}
+            ? resources.random.again
+            : resources.random.idle}
       </button>
 
       {showResult && randomResource && (

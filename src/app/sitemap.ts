@@ -1,45 +1,12 @@
-import type { MetadataRoute } from 'next'
+import type { MetadataRoute } from "next";
+import { nav, site } from "@/content/site";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl = 'https://matv.io'
-  const currentDate = new Date()
-
-  return [
-    {
-      url: baseUrl,
-      lastModified: currentDate,
-      changeFrequency: 'weekly',
-      priority: 1,
-    },
-    {
-      url: `${baseUrl}/about`,
-      lastModified: currentDate,
-      changeFrequency: 'monthly',
-      priority: 0.8,
-    },
-    {
-      url: `${baseUrl}/photography`,
-      lastModified: currentDate,
-      changeFrequency: 'weekly',
-      priority: 0.8,
-    },
-    {
-      url: `${baseUrl}/world`,
-      lastModified: currentDate,
-      changeFrequency: 'monthly',
-      priority: 0.8,
-    },
-    {
-      url: `${baseUrl}/resources`,
-      lastModified: currentDate,
-      changeFrequency: 'weekly',
-      priority: 0.7,
-    },
-    {
-      url: `${baseUrl}/languages`,
-      lastModified: currentDate,
-      changeFrequency: 'monthly',
-      priority: 0.6,
-    },
-  ]
-} 
+  const lastModified = new Date();
+  return ["", ...nav.map((page) => page.href)].map((path) => ({
+    url: `${site.url}${path}`,
+    lastModified,
+    changeFrequency: "monthly",
+    priority: path === "" ? 1 : 0.8,
+  }));
+}

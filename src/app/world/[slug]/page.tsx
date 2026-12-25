@@ -4,6 +4,8 @@ import { resourcesForLocation } from "@/lib/resources";
 import { allKnownCountrySlugs, deriveLocation } from "@/lib/derive-location";
 import { locations } from "@/data/world-data";
 import { notFound } from "next/navigation";
+import { countryMeta } from "@/content/world";
+import { pageMetadata } from "@/lib/page-metadata";
 import { versioned } from "@/versions";
 import type { Metadata } from "next";
 
@@ -23,10 +25,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const { slug } = await params;
   const location = deriveLocation(slug);
   if (!location) return {};
-  return {
-    title: `${location.name} — World — Daniel Miller`,
-    description: `Notes, places, and local knowledge for ${location.name}.`,
-  };
+  return pageMetadata(countryMeta(slug, location.name));
 }
 
 async function WorldSlugPage({ params }: PageProps) {

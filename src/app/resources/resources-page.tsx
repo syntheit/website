@@ -8,26 +8,8 @@ import { ResourceSearch } from "@/components/ui/resource-search";
 import { ResourceGrid } from "@/components/ui/resource-grid";
 import { ResourceHero } from "@/components/ui/resource-hero";
 import { Shell } from "@/components/ui/shell";
+import { StripeDivider } from "@/components/ui/stripe-divider";
 import { useResources } from "@/hooks/use-resources";
-
-const STRIPE_COLORS = [
-  "var(--ink-brown)",
-  "var(--ink-burnt)",
-  "var(--ink-orange)",
-  "var(--ink-amber)",
-  "var(--card)",
-];
-
-function StripeDivider({ reversed = false }: { reversed?: boolean }) {
-  const colors = reversed ? [...STRIPE_COLORS].reverse() : STRIPE_COLORS;
-  return (
-    <div className="flex h-6 w-full">
-      {colors.map((color, i) => (
-        <div key={i} className="flex-1" style={{ background: color }} />
-      ))}
-    </div>
-  );
-}
 
 export function ResourcesPage() {
   const {
@@ -41,9 +23,6 @@ export function ResourcesPage() {
     handleLoadMore,
     handleTabChange,
   } = useResources();
-
-  const activeTabName =
-    tabsWithCounts.find((t) => t.id === activeTab)?.name ?? activeTab;
 
   return (
     <main className="min-h-screen bg-background overflow-x-hidden">
@@ -82,8 +61,6 @@ export function ResourcesPage() {
             resources={searchResults}
             displayedCount={displayedCount}
             onLoadMore={handleLoadMore}
-            searchQuery={searchQuery}
-            activeTabName={activeTabName}
             onTopicClick={(t) => handleSearchChange(t)}
           />
         </section>

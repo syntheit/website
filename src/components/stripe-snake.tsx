@@ -1,7 +1,7 @@
 export function StripeSnake() {
   return (
     <div
-      className="absolute top-0 left-1/2 -translate-x-1/2 pointer-events-none z-0 overflow-visible"
+      className="absolute top-0 max-sm:top-[220px] left-1/2 -translate-x-1/2 pointer-events-none z-0 overflow-visible"
       style={{ width: 1400 }}
     >
       <svg

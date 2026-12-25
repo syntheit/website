@@ -2,17 +2,12 @@
 
 import { useState } from "react";
 import { Modal } from "@/components/ui/modal";
+import { contact } from "@/content/site";
 
 interface ContactModalProps {
   isOpen: boolean;
   onClose: () => void;
 }
-
-const contactItems = [
-  { label: "Email", value: "daniel@matv.io" },
-  { label: "Telegram", value: "@dmiller0" },
-  { label: "Matrix", value: "@syntheit:matrix.org" },
-];
 
 export function ContactModal({ isOpen, onClose }: ContactModalProps) {
   const [copiedItem, setCopiedItem] = useState<string | null>(null);
@@ -28,29 +23,38 @@ export function ContactModal({ isOpen, onClose }: ContactModalProps) {
   };
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} title="Get in Touch" stripe>
+    <Modal isOpen={isOpen} onClose={onClose} title={contact.title} description={contact.intro} stripe>
       <div>
-        {contactItems.map((item, i) => (
+        {contact.methods.map((item, i) => (
           <div
             key={item.label}
             className={`flex items-center justify-between py-4 ${
-              i < contactItems.length - 1
+              i < contact.methods.length - 1
                 ? "border-b border-border"
                 : ""
             }`}
           >
-            <div>
-              <p className="font-serif text-base font-bold text-foreground">
+            <a
+              href={item.href}
+              {...(item.href.startsWith("http") && {
+                target: "_blank",
+                rel: "noopener noreferrer",
+              })}
+              className="group min-w-0 flex-1"
+            >
+              <span className="block font-serif text-base font-bold text-foreground">
                 {item.label}
-              </p>
-              <p className="text-[13px] text-muted-foreground">{item.value}</p>
-            </div>
+              </span>
+              <span className="block truncate text-[13px] text-muted-foreground group-hover:text-rust transition-colors">
+                {item.value}
+              </span>
+            </a>
             <button
               onClick={() => handleCopy(item.value, item.label)}
-              className="text-[13px] text-rust hover:text-foreground transition-colors cursor-pointer"
-              aria-label={`Copy ${item.label}`}
+              className="p-2 -mr-2 text-[13px] text-rust hover:text-foreground transition-colors cursor-pointer"
+              aria-label={`${contact.copy} ${item.label}`}
             >
-              {copiedItem === item.label ? "Copied!" : "Copy"}
+              {copiedItem === item.label ? contact.copied : contact.copy}
             </button>
           </div>
         ))}

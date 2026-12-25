@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { useState } from "react";
 import { Modal } from "@/components/ui/modal";
+import { photos as content } from "@/content/photos";
 import type { Photo } from "@/lib/photos";
 
 interface Props {
@@ -44,9 +45,9 @@ export function RandomPhotoButton({ photos }: Props) {
       <button
         onClick={open}
         disabled={photos.length === 0}
-        className="cursor-pointer px-5 py-2.5 bg-primary text-white border-[1.5px] border-primary rounded-full text-[13px] font-medium hover:bg-rust hover:border-rust transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
+        className="cursor-pointer whitespace-nowrap px-5 py-2.5 bg-primary text-white border-[1.5px] border-primary rounded-full text-[13px] font-medium hover:bg-rust hover:border-rust transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
       >
-        Random Photo
+        {content.random}
       </button>
 
       <Modal
@@ -87,14 +88,14 @@ export function RandomPhotoButton({ photos }: Props) {
                   rel="noopener noreferrer"
                   className="inline-block mt-1 text-[12px] font-mono text-rust hover:underline"
                 >
-                  View on Pexels →
+                  {content.viewPhoto}
                 </a>
               </div>
               <button
                 onClick={reroll}
                 className="cursor-pointer shrink-0 px-4 py-2 bg-primary text-white border-[1.5px] border-primary rounded-full text-[13px] font-medium hover:bg-rust hover:border-rust transition-colors"
               >
-                Another
+                {content.another}
               </button>
             </div>
           </div>

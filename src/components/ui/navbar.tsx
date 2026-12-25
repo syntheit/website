@@ -4,8 +4,27 @@ import { ContactModal } from "@/components/ui/contact-modal";
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { siteConfig } from "@/app/metadata/navigation";
-import { Menu, X } from "lucide-react";
+import { contact, nav, site } from "@/content/site";
+import {
+  BookOpen,
+  Briefcase,
+  Camera,
+  Globe,
+  Languages,
+  Menu,
+  User,
+  X,
+  type LucideIcon,
+} from "lucide-react";
+
+const ICONS: Record<string, LucideIcon> = {
+  "/about": User,
+  "/work": Briefcase,
+  "/languages": Languages,
+  "/world": Globe,
+  "/photography": Camera,
+  "/resources": BookOpen,
+};
 
 interface NavbarProps {
   className?: string;
@@ -15,8 +34,6 @@ export function Navbar({ className = "" }: NavbarProps) {
   const [isContactModalOpen, setIsContactModalOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const pathname = usePathname();
-
-  const { title, navItems } = siteConfig;
 
   const isActive = (href: string) => {
     if (href === "/") return pathname === "/";
@@ -37,12 +54,12 @@ export function Navbar({ className = "" }: NavbarProps) {
             pathname === "/" ? "invisible" : ""
           }`}
         >
-          {title}
+          {site.name}
         </Link>
 
         {/* Center nav links - desktop (absolute to be truly centered) */}
-        <ul className="hidden lg:flex items-center gap-8 list-none absolute left-1/2 -translate-x-1/2">
-          {navItems.map((item) => (
+        <ul className="hidden lg:flex items-center gap-7 list-none absolute left-1/2 -translate-x-1/2">
+          {nav.map((item) => (
             <li key={item.href}>
               <Link
                 href={item.href}
@@ -65,7 +82,7 @@ export function Navbar({ className = "" }: NavbarProps) {
             onClick={() => setIsContactModalOpen(true)}
             className="hidden sm:block px-[22px] py-2 bg-foreground text-card rounded-full text-[13px] font-semibold hover:bg-primary transition-colors cursor-pointer"
           >
-            Contact
+            {contact.button}
           </button>
 
           {/* Mobile menu button */}
@@ -93,7 +110,7 @@ export function Navbar({ className = "" }: NavbarProps) {
                 className="font-serif text-2xl font-extrabold text-foreground"
                 onClick={closeMobileMenu}
               >
-                {title}
+                {site.name}
               </Link>
               <button
                 className="p-2 text-foreground hover:text-rust transition-colors cursor-pointer"
@@ -105,8 +122,8 @@ export function Navbar({ className = "" }: NavbarProps) {
 
             {/* Mobile nav items */}
             <div className="flex-1 flex flex-col p-4 space-y-2">
-              {navItems.map((item) => {
-                const Icon = item.icon;
+              {nav.map((item) => {
+                const Icon = ICONS[item.href];
                 return (
                   <Link
                     key={item.href}
@@ -118,7 +135,7 @@ export function Navbar({ className = "" }: NavbarProps) {
                     }`}
                     onClick={closeMobileMenu}
                   >
-                    <Icon className="h-5 w-5" />
+                    {Icon && <Icon className="h-5 w-5" />}
                     {item.label}
                   </Link>
                 );
@@ -134,7 +151,7 @@ export function Navbar({ className = "" }: NavbarProps) {
                   closeMobileMenu();
                 }}
               >
-                Contact
+                {contact.button}
               </button>
             </div>
           </div>

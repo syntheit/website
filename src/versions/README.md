@@ -16,9 +16,12 @@ Production always renders "Now", the page in `src/app`.
    };
    ```
 
-Pages you can list: `home`, `about`, `languages`, `photography`, `resources`,
-`world`, `country`, `worldLayout` and `notFound`. Any page a version doesn't
+Pages you can list: `home`, `about`, `work`, `languages`, `photography`,
+`resources`, `world`, `country`, `worldLayout` and `notFound`. Any page a version doesn't
 list falls back to Now, and the bar says "not built".
+
+The text for every page is in `src/content`. Import it from there and only decide
+how it looks, so all versions say the same thing.
 
 Keep everything a version needs in its own folder. Start a page from:
 

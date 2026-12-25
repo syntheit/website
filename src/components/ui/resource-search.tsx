@@ -1,5 +1,6 @@
 "use client";
 
+import { resources } from "@/content/resources";
 import { Search, X } from "lucide-react";
 
 interface ResourceSearchProps {
@@ -16,7 +17,7 @@ export function ResourceSearch({
       <Search className="absolute left-4 top-1/2 w-4 h-4 transform -translate-y-1/2 text-muted-foreground opacity-50" />
       <input
         type="text"
-        placeholder="Search all resources..."
+        placeholder={resources.search}
         value={searchQuery}
         onChange={(e) => onSearchChange(e.target.value)}
         className="w-full bg-card border-[1.5px] border-border rounded-xl py-3 pl-11 pr-10 text-[14px] text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary transition-colors"

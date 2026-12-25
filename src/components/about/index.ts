@@ -1,9 +1,0 @@
-export { HeroSection } from "./HeroSection";
-export { StripeDivider } from "./StripeDivider";
-export { RetrospendShowcase } from "./RetrospendShowcase";
-export { ProjectsSection } from "./ProjectsSection";
-export { ExperienceSection } from "./ExperienceSection";
-export { WhatImInto } from "./WhatImInto";
-export { NixInfraSection } from "./NixInfraSection";
-export { MusicSection } from "./MusicSection";
-export { QuotesSection } from "./QuotesSection";

@@ -1,7 +1,7 @@
 {
-  "name": "Daniel Miller - Software Engineer & Photographer",
+  "name": "Daniel Miller",
   "short_name": "Daniel Miller",
-  "description": "Software engineer, photographer, and entrepreneur living in Buenos Aires",
+  "description": "Programmer from the Chicago suburbs, living in Buenos Aires",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#E8D5B7",
@@ -9,7 +9,7 @@
   "orientation": "portrait-primary",
   "scope": "/",
   "lang": "en",
-  "categories": ["productivity", "photography", "technology"],
+  "categories": ["personalization"],
   "icons": [
     {
       "src": "/favicon.ico",

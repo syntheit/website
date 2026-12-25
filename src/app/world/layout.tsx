@@ -1,13 +1,6 @@
 import { Navbar } from "@/components/ui/navbar";
 import { WorldSidebar } from "@/components/world/WorldSidebar";
 import { versionedSlot } from "@/versions";
-import type { Metadata } from "next";
-
-export const metadata: Metadata = {
-  title: "World — Daniel Miller",
-  description:
-    "A personal atlas organized by country: places, notes, and local knowledge from around the world.",
-};
 
 function WorldLayout({
   children,

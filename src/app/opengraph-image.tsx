@@ -1,8 +1,9 @@
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { ImageResponse } from 'next/og'
+import { nav, site } from '@/content/site'
 
-export const alt = 'Daniel Miller — Software engineer, photographer, and entrepreneur in Buenos Aires'
+export const alt = site.name
 export const size = {
   width: 1200,
   height: 630,
@@ -71,7 +72,7 @@ export default async function Image() {
                 // Satori accepts ArrayBuffer image sources; the string cast
                 // just satisfies the DOM typing.
                 src={profile as unknown as string}
-                alt="Daniel Miller"
+                alt={site.name}
                 style={{
                   width: '100%',
                   height: '100%',
@@ -102,7 +103,7 @@ export default async function Image() {
                 letterSpacing: '-2px',
               }}
             >
-              Daniel Miller
+              {site.name}
             </h1>
             <p
               style={{
@@ -112,8 +113,7 @@ export default async function Image() {
                 color: '#7A5C42',
               }}
             >
-              Software engineer, photographer, and entrepreneur living in
-              Buenos Aires
+              {site.tagline}
             </p>
             <div
               style={{
@@ -121,7 +121,7 @@ export default async function Image() {
                 gap: '14px',
               }}
             >
-              {['World', 'Resources', 'Photography'].map((label) => (
+              {nav.slice(1, 4).map(({ label }) => (
                 <div
                   key={label}
                   style={{

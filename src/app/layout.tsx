@@ -4,8 +4,9 @@ import { Fraunces, DM_Sans, Space_Mono } from "next/font/google";
 import { type Metadata, type Viewport } from "next";
 import { GoogleAnalytics } from "@next/third-parties/google";
 import { SITE_INK } from "@/components/stripes";
-
-const description = "Software engineer, photographer, and entrepreneur living in Buenos Aires";
+import { homeMeta } from "@/content/home";
+import { site } from "@/content/site";
+import { pageMetadata } from "@/lib/page-metadata";
 
 const fraunces = Fraunces({
   subsets: ["latin"],
@@ -25,29 +26,13 @@ const spaceMono = Space_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Daniel Miller",
-  description,
-  authors: [{ name: "Daniel Miller" }],
-  creator: "Daniel Miller",
-  publisher: "Daniel Miller",
-  metadataBase: new URL("https://matv.io"),
-  alternates: {
-    canonical: "/",
-  },
-  openGraph: {
-    type: "website",
-    locale: "en_US",
-    url: "https://matv.io",
-    title: "Daniel Miller",
-    description,
-    siteName: "Daniel Miller",
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Daniel Miller",
-    description,
-    creator: "@syntheit",
-  },
+  ...pageMetadata(homeMeta),
+  // Pages set their own. Without this, one that doesn't would claim to be home.
+  alternates: undefined,
+  authors: [{ name: site.name }],
+  creator: site.name,
+  publisher: site.name,
+  metadataBase: new URL(site.url),
   robots: {
     index: true,
     follow: true,

@@ -8,6 +8,7 @@ interface SearchParams {
 export interface PageProps {
   home: SearchParams;
   about: SearchParams;
+  work: SearchParams;
   languages: SearchParams;
   photography: SearchParams;
   resources: SearchParams;
